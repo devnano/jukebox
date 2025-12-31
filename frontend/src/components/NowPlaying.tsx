@@ -51,10 +51,10 @@ const NowPlaying: React.FC = () => {
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <MusicIcon sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
             <Typography variant="h6" color="text.secondary">
-              No song playing
+              Nada sonando
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Add a song to the queue to get started!
+              Metele un tema a la cola y arrancamos!
             </Typography>
           </Box>
         </CardContent>
@@ -125,29 +125,29 @@ const NowPlaying: React.FC = () => {
             disabled={!canVeto || vetoMutation.isPending}
             onClick={() => setVetoDialogOpen(true)}
           >
-            Veto (2 Tokens)
+            Saltear (2 Fichas)
           </Button>
 
           {!canVeto && (
             <Typography variant="caption" color="error" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
-              Need 2 tokens to veto
+              Te faltan fichas, che
             </Typography>
           )}
         </CardContent>
       </Card>
 
       <Dialog open={vetoDialogOpen} onClose={() => setVetoDialogOpen(false)}>
-        <DialogTitle>Veto This Song?</DialogTitle>
+        <DialogTitle>Saltear este tema?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to skip "{currentSong.song.title}"? This will cost you 2 tokens
-            and immediately skip to the next song.
+            Seguro querés saltear "{currentSong.song.title}"? Te va a costar 2 fichas
+            y pasa al siguiente tema al toque.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setVetoDialogOpen(false)}>Cancel</Button>
+          <Button onClick={() => setVetoDialogOpen(false)}>Nah</Button>
           <Button onClick={handleVeto} color="error" variant="contained" disabled={vetoMutation.isPending}>
-            {vetoMutation.isPending ? 'Vetoing...' : 'Veto Song'}
+            {vetoMutation.isPending ? 'Salteando...' : 'Dale, saltear'}
           </Button>
         </DialogActions>
       </Dialog>

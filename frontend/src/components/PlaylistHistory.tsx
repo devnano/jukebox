@@ -39,10 +39,10 @@ const PlaylistHistory: React.FC = () => {
       <Paper sx={{ p: 3, textAlign: 'center' }}>
         <MusicIcon sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
         <Typography variant="body1" color="text.secondary">
-          No history yet
+          Todavía no hay historial
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Songs that are played or vetoed will appear here
+          Los temas que se toquen o salteen van a aparecer acá
         </Typography>
       </Paper>
     );
@@ -52,7 +52,7 @@ const PlaylistHistory: React.FC = () => {
     <Paper sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
         <Typography variant="h6">
-          Playlist History ({history.length})
+          Historial ({history.length})
         </Typography>
       </Box>
       <List sx={{ overflow: 'auto', flexGrow: 1 }}>
@@ -88,14 +88,14 @@ const PlaylistHistory: React.FC = () => {
                   {item.status === 'played' ? (
                     <Chip
                       icon={<PlayedIcon />}
-                      label="Played"
+                      label="Sonó"
                       color="success"
                       size="small"
                     />
                   ) : (
                     <Chip
                       icon={<VetoedIcon />}
-                      label="Vetoed"
+                      label="Salteado"
                       color="error"
                       size="small"
                     />
@@ -114,13 +114,13 @@ const PlaylistHistory: React.FC = () => {
                   </Typography>
                   <br />
                   <Typography variant="caption" color="text.secondary" component="span">
-                    Added by {item.user_name} • {formatDuration(item.song.duration_ms)}
+                    Metido por {item.user_name} • {formatDuration(item.song.duration_ms)}
                   </Typography>
                   {item.status === 'skipped' && item.skipped_by_name && (
                     <>
                       <br />
                       <Typography variant="caption" color="error" component="span">
-                        Vetoed by {item.skipped_by_name}
+                        Salteado por {item.skipped_by_name}
                       </Typography>
                     </>
                   )}

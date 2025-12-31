@@ -78,7 +78,7 @@ const SearchMusic: React.FC = () => {
           sx={{ mb: 2 }}
           variant="fullWidth"
         >
-          <Tab label="All" value="all" />
+          <Tab label="Todo" value="all" />
           <Tab label="Spotify" value="spotify" />
           <Tab label="YouTube" value="youtube" />
         </Tabs>
@@ -86,7 +86,7 @@ const SearchMusic: React.FC = () => {
         <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', gap: 1 }}>
           <TextField
             fullWidth
-            placeholder="Search for songs..."
+            placeholder="Buscá temas..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             disabled={searchMutation.isPending}
@@ -99,32 +99,32 @@ const SearchMusic: React.FC = () => {
             variant="contained"
             disabled={!searchQuery.trim() || searchMutation.isPending}
           >
-            {searchMutation.isPending ? <CircularProgress size={24} /> : 'Search'}
+            {searchMutation.isPending ? <CircularProgress size={24} /> : 'Buscar'}
           </Button>
         </Box>
       </Paper>
 
       {!canAddToQueue && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          You need at least 1 token to add songs to the queue
+          Necesitás al menos 1 ficha para meter temas a la cola
         </Alert>
       )}
 
       {searchMutation.isError && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          Error searching for music. Please try again.
+          Error buscando música. Probá de nuevo, che.
         </Alert>
       )}
 
       {addToQueueMutation.isSuccess && (
         <Alert severity="success" sx={{ mb: 2 }} onClose={() => addToQueueMutation.reset()}>
-          Song added to queue!
+          Tema agregado a la cola!
         </Alert>
       )}
 
       {addToQueueMutation.isError && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={() => addToQueueMutation.reset()}>
-          {(addToQueueMutation.error as any)?.response?.data?.error || 'Failed to add song to queue'}
+          {(addToQueueMutation.error as any)?.response?.data?.error || 'No se pudo agregar el tema'}
         </Alert>
       )}
 
@@ -147,7 +147,7 @@ const SearchMusic: React.FC = () => {
                   disabled={!canAddToQueue || addToQueueMutation.isPending}
                   size="small"
                 >
-                  Add (1 Token)
+                  Meter (1 Ficha)
                 </Button>
               }
             >
@@ -194,7 +194,7 @@ const SearchMusic: React.FC = () => {
         <Paper sx={{ p: 3, textAlign: 'center' }}>
           <MusicIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
           <Typography variant="body1" color="text.secondary">
-            No results found
+            No encontramos nada, che
           </Typography>
         </Paper>
       )}

@@ -52,7 +52,7 @@ const QueueList: React.FC = () => {
   };
 
   if (isLoading) {
-    return <Typography>Loading queue...</Typography>;
+    return <Typography>Cargando...</Typography>;
   }
 
   if (!queue || queue.length === 0) {
@@ -60,10 +60,10 @@ const QueueList: React.FC = () => {
       <Paper sx={{ p: 3, textAlign: 'center' }}>
         <MusicIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
         <Typography variant="h6" color="text.secondary">
-          Queue is empty
+          La cola está vacía
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Search for songs and add them to the queue
+          Buscá temas y mandalos a la cola
         </Typography>
       </Paper>
     );
@@ -132,7 +132,7 @@ const QueueList: React.FC = () => {
                     {item.song.artist} • {formatDuration(item.song.duration_ms)}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Added by {item.user_name}
+                    Metido por {item.user_name}
                   </Typography>
                 </Box>
               }
@@ -142,16 +142,16 @@ const QueueList: React.FC = () => {
       </List>
 
       <Dialog open={removeDialogOpen} onClose={() => setRemoveDialogOpen(false)}>
-        <DialogTitle>Remove from Queue?</DialogTitle>
+        <DialogTitle>Sacar de la cola?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Remove "{selectedItem?.song.title}" from the queue? You will get your token refunded.
+            Querés sacar "{selectedItem?.song.title}" de la cola? Te devolvemos la ficha.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRemoveDialogOpen(false)}>Cancel</Button>
+          <Button onClick={() => setRemoveDialogOpen(false)}>Nah</Button>
           <Button onClick={handleRemove} color="error" variant="contained" disabled={removeMutation.isPending}>
-            {removeMutation.isPending ? 'Removing...' : 'Remove'}
+            {removeMutation.isPending ? 'Sacando...' : 'Dale, sacar'}
           </Button>
         </DialogActions>
       </Dialog>

@@ -90,7 +90,7 @@ const Player: React.FC = () => {
                 }}
               >
                 <Chip
-                  label="NOW PLAYING"
+                  label="SONANDO AHORA"
                   color="primary"
                   sx={{ mb: 3, fontSize: '1rem', px: 2, py: 1 }}
                 />
@@ -152,7 +152,7 @@ const Player: React.FC = () => {
                     {currentSong.user_name.charAt(0).toUpperCase()}
                   </Avatar>
                   <Typography variant="h6" color="primary">
-                    Queued by {currentSong.user_name}
+                    Metido por {currentSong.user_name}
                   </Typography>
                 </Box>
 
@@ -192,10 +192,10 @@ const Player: React.FC = () => {
               >
                 <MusicIcon sx={{ fontSize: 120, color: 'text.disabled', mb: 3 }} />
                 <Typography variant="h3" gutterBottom>
-                  No Song Playing
+                  Nada sonando
                 </Typography>
                 <Typography variant="h6" color="text.secondary">
-                  Scan the QR code to add songs to the queue
+                  Escaneá el QR para meter temas
                 </Typography>
               </Paper>
             )}
@@ -212,14 +212,14 @@ const Player: React.FC = () => {
                 <PeopleIcon sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                 <Typography variant="h4">{queue?.length || 0}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Songs in Queue
+                  Temas en cola
                 </Typography>
               </Paper>
 
               {/* Up Next */}
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
-                  Up Next
+                  Próximos
                 </Typography>
                 {queue && queue.length > 0 ? (
                   <List dense>
@@ -245,13 +245,13 @@ const Player: React.FC = () => {
                     ))}
                     {queue.length > 5 && (
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
-                        +{queue.length - 5} more songs
+                        +{queue.length - 5} temas más
                       </Typography>
                     )}
                   </List>
                 ) : (
                   <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
-                    Queue is empty
+                    La cola está vacía
                   </Typography>
                 )}
               </Paper>

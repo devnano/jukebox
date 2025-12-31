@@ -22,7 +22,7 @@ const TokenDisplay: React.FC = () => {
     <Box sx={{ width: '100%' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
         <Typography variant="body2" color="text.secondary">
-          Token Balance
+          Tus Fichas
         </Typography>
         <Chip
           label={`${tokenPool.current_tokens} / ${tokenPool.max_tokens}`}
@@ -40,7 +40,7 @@ const TokenDisplay: React.FC = () => {
 
       {!isFull && (
         <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-          Next token in: {formatCountdown(tokenPool.next_refill_seconds)}
+          Próxima en: {formatCountdown(tokenPool.next_refill_seconds)}
         </Typography>
       )}
     </Box>

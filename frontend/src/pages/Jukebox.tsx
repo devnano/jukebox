@@ -102,7 +102,7 @@ const Jukebox: React.FC = () => {
               {/* Queue List */}
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
-                  Queue
+                  Cola
                 </Typography>
                 <QueueList />
               </Paper>
@@ -110,7 +110,7 @@ const Jukebox: React.FC = () => {
               {/* Search */}
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
-                  Search Music
+                  Buscá Música
                 </Typography>
                 <SearchMusic />
               </Paper>
