@@ -2,7 +2,7 @@
  * Player page - full-screen display for central playback device
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Box,
   Container,
@@ -30,15 +30,36 @@ const Player: React.FC = () => {
   const { data: currentSong } = useCurrentSong();
   const { data: queue } = useQueue();
   const { data: playbackState } = usePlaybackState();
+  const hasAttemptedStart = useRef(false);
 
   // Auto-start playback if there are songs queued but nothing playing
+  // Only attempt once to prevent restarting when loading from other devices
   useEffect(() => {
-    if (!currentSong && queue && queue.length > 0) {
-      playbackApi.start().catch((error) => {
-        console.error('Failed to start playback:', error);
-      });
+    // Skip if we've already attempted to start
+    if (hasAttemptedStart.current) {
+      return;
     }
-  }, [currentSong, queue]);
+
+    // Wait for data to load before attempting to start
+    const timer = setTimeout(() => {
+      // Double-check conditions after timeout
+      if (!hasAttemptedStart.current && !currentSong && queue && queue.length > 0) {
+        hasAttemptedStart.current = true;
+        console.log('Attempting to start playback...');
+        playbackApi.start()
+          .then((response) => {
+            console.log('Playback start response:', response.data.message);
+          })
+          .catch((error) => {
+            console.error('Failed to start playback:', error);
+            // Reset flag on error so user can retry
+            hasAttemptedStart.current = false;
+          });
+      }
+    }, 1500); // Wait 1.5 seconds for data to load
+
+    return () => clearTimeout(timer);
+  }, [currentSong, queue]); // Re-check when data changes
 
   const progress = currentSong && playbackState
     ? (playbackState.playback_position_ms / currentSong.song.duration_ms) * 100

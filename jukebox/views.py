@@ -241,17 +241,17 @@ class PlaybackViewSet(viewsets.ViewSet):
         Anyone can call this to initiate playback.
         """
         playback_state = PlaybackState.get_solo()
-        
+
         # If something is already playing, nothing to do
         if playback_state.current_song:
             return Response({
                 'message': 'Already playing',
                 'current_song': QueueItemSerializer(playback_state.current_song).data
             }, status=status.HTTP_200_OK)
-        
+
         # Try to advance to the first queued song
         QueueService.advance_to_next()
-        
+
         # Check if we successfully started playback
         playback_state.refresh_from_db()
         if playback_state.current_song:
