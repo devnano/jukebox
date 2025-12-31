@@ -19,8 +19,10 @@ import {
 import {
   MusicNote as MusicIcon,
   People as PeopleIcon,
+  CheckCircle as PlayedIcon,
+  SkipNext as SkippedIcon,
 } from '@mui/icons-material';
-import { useCurrentSong, useQueue } from '../hooks/useQueue';
+import { useCurrentSong, useQueue, useHistory } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import JoinQRCode from '../components/JoinQRCode';
 import { formatDuration } from '../utils/formatTime';
@@ -37,6 +39,7 @@ declare global {
 const Player: React.FC = () => {
   const { data: currentSong } = useCurrentSong();
   const { data: queue } = useQueue();
+  const { data: history } = useHistory();
   const { data: playbackState } = usePlaybackState();
   const hasAttemptedStart = useRef(false);
   const [lastSongId, setLastSongId] = useState<number | null>(null);
@@ -356,42 +359,48 @@ const Player: React.FC = () => {
                 </Typography>
               </Paper>
 
-              {/* Up Next */}
-              <Paper sx={{ p: 2 }}>
+              {/* Full History */}
+              <Paper sx={{ p: 2, maxHeight: '70vh', overflow: 'auto' }}>
                 <Typography variant="h6" gutterBottom>
-                  Próximos
+                  Historial
                 </Typography>
-                {queue && queue.length > 0 ? (
+                {history && history.length > 0 ? (
                   <List dense>
-                    {queue.slice(0, 5).map((item, index) => (
-                      <ListItem key={item.id} sx={{ px: 0 }}>
-                        <Box sx={{ mr: 1, minWidth: 25, color: 'text.secondary' }}>
-                          #{index + 1}
-                        </Box>
+                    {history.map((item) => (
+                      <ListItem key={item.id} sx={{ px: 0, alignItems: 'flex-start' }}>
                         <Avatar
                           src={item.song.thumbnail_url || undefined}
                           variant="rounded"
-                          sx={{ mr: 1, width: 40, height: 40 }}
+                          sx={{ mr: 1, width: 40, height: 40, flexShrink: 0 }}
                         >
                           <MusicIcon />
                         </Avatar>
                         <ListItemText
                           primary={item.song.title}
-                          secondary={`${item.song.artist} • by ${item.user_name}`}
+                          secondary={
+                            <>
+                              <Typography component="span" variant="body2" color="text.secondary">
+                                {item.song.artist} • {item.user_name}
+                              </Typography>
+                              <br />
+                              <Chip
+                                icon={item.status === 'skipped' ? <SkippedIcon /> : <PlayedIcon />}
+                                label={item.status === 'skipped' ? 'Salteado' : 'Tocado'}
+                                size="small"
+                                color={item.status === 'skipped' ? 'warning' : 'success'}
+                                sx={{ mt: 0.5, height: 20, fontSize: '0.7rem' }}
+                              />
+                            </>
+                          }
                           primaryTypographyProps={{ noWrap: true }}
-                          secondaryTypographyProps={{ noWrap: true }}
+                          secondaryTypographyProps={{ component: 'div' }}
                         />
                       </ListItem>
                     ))}
-                    {queue.length > 5 && (
-                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
-                        +{queue.length - 5} temas más
-                      </Typography>
-                    )}
                   </List>
                 ) : (
                   <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
-                    La lista está vacía
+                    No hay historial todavía
                   </Typography>
                 )}
               </Paper>

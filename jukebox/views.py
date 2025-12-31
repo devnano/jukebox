@@ -207,14 +207,14 @@ class QueueViewSet(viewsets.ViewSet):
     def history(self, request):
         """
         Get playlist history (completed and vetoed songs).
-        Returns songs in reverse chronological order (most recent first).
+        Returns songs ordered by when they were added (most recent first).
         """
-        # Get completed and skipped songs, ordered by most recent first
+        # Get completed and skipped songs, ordered by when they were added (most recent first)
         history_items = QueueItem.objects.filter(
             status__in=['played', 'skipped']
         ).select_related(
             'song', 'user', 'skipped_by'
-        ).order_by('-updated_at')[:50]  # Limit to last 50 songs
+        ).order_by('-created_at')[:50]  # Limit to last 50 songs
 
         serializer = QueueItemSerializer(history_items, many=True, context={'request': request})
         return Response(serializer.data)
