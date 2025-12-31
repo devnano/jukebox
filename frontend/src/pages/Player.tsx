@@ -106,6 +106,11 @@ const Player: React.FC = () => {
           playerVars: {
             autoplay: 1,
             rel: 0,
+            controls: 0,        // Hide all controls
+            disablekb: 1,       // Disable keyboard controls
+            fs: 0,              // Disable fullscreen button
+            modestbranding: 1,  // Minimal YouTube branding
+            iv_load_policy: 3,  // Hide video annotations
           },
           events: {
             onStateChange: onPlayerStateChange,
@@ -199,11 +204,12 @@ const Player: React.FC = () => {
                       borderRadius: 2,
                       overflow: 'hidden',
                       boxShadow: 3,
+                      pointerEvents: 'none', // Disable all user interaction
                     }}
                   >
                     <div
                       id="youtube-player"
-                      style={{ width: '100%', height: '100%' }}
+                      style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
                     />
                   </Box>
                 )}
