@@ -19,7 +19,7 @@ def root_view(request):
         frontend_url = 'http://192.168.1.28:3000'
     else:
         frontend_url = 'http://localhost:3000' if settings.DEBUG else '/'
-    
+
     return JsonResponse({
         'message': 'Jukebox API Server',
         'frontend': frontend_url,

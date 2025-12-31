@@ -256,9 +256,18 @@ SOCIALACCOUNT_PROVIDERS = {
 # Social account adapter
 SOCIALACCOUNT_ADAPTER = 'jukebox.adapters.CustomSocialAccountAdapter'
 
-# Redirect URLs
-LOGIN_REDIRECT_URL = '/'
-ACCOUNT_LOGOUT_REDIRECT_URL = '/'
+# Redirect URLs - redirect to frontend after login/logout
+# Determine frontend URL based on APP_URL
+app_url = config('APP_URL', default='http://localhost:8000')
+if 'jukebox.devnano.me' in app_url:
+    FRONTEND_URL = 'http://jukebox.devnano.me:3000'
+elif '192.168.1.28' in app_url:
+    FRONTEND_URL = 'http://192.168.1.28:3000'
+else:
+    FRONTEND_URL = 'http://localhost:3000'
+
+LOGIN_REDIRECT_URL = f'{FRONTEND_URL}/jukebox'
+ACCOUNT_LOGOUT_REDIRECT_URL = f'{FRONTEND_URL}/login'
 
 
 # dj-rest-auth settings
@@ -266,16 +275,19 @@ REST_AUTH = {
     'USE_JWT': False,  # Using token auth for simplicity
     'SESSION_LOGIN': True,
     'REGISTER_SERIALIZER': 'jukebox.serializers.CustomRegisterSerializer',
+    'LOGOUT_ON_PASSWORD_CHANGE': False,
 }
+
+# Override logout redirect
+ACCOUNT_LOGOUT_ON_GET = True  # Allow GET request for logout
 
 
 # Application-specific settings
 
 # Application URLs (for QR codes and frontend/backend communication)
-# Use production domain by default, fallback to local IP for development
-FRONTEND_URL = config('FRONTEND_URL', default='https://jukebox.devnano.me')
-BACKEND_URL = config('BACKEND_URL', default='https://jukebox.devnano.me')
-APP_URL = config('APP_URL', default='https://jukebox.devnano.me')  # Used for QR code generation
+# FRONTEND_URL is set dynamically above based on APP_URL
+BACKEND_URL = config('BACKEND_URL', default='http://jukebox.devnano.me:8000')
+APP_URL = config('APP_URL', default='http://jukebox.devnano.me:8000')  # Used for QR code generation
 
 # Spotify API credentials
 SPOTIFY_CLIENT_ID = config('SPOTIFY_CLIENT_ID', default='')

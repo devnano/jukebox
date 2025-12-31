@@ -74,11 +74,11 @@ This will show you the exact redirect URI to add to Google Cloud Console.
 
 ## Current Status
 
-✅ OAuth credentials stored in database (SocialApp)  
-✅ Dynamic URL detection based on request host  
-✅ Single SocialApp entry (no duplicates)  
-✅ Backend running on 0.0.0.0:8000  
-✅ Frontend running on 0.0.0.0:3000  
+✅ OAuth credentials stored in database (SocialApp)
+✅ Dynamic URL detection based on request host
+✅ Single SocialApp entry (no duplicates)
+✅ Backend running on 0.0.0.0:8000
+✅ Frontend running on 0.0.0.0:3000
 
 ⚠️ **Action Required**: Add redirect URIs to Google Cloud Console (see above)
 
