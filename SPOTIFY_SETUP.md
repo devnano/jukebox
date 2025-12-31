@@ -4,7 +4,7 @@ This guide will help you set up Spotify integration for your jukebox app.
 
 ## Prerequisites
 
-✅ You need a **Spotify Premium** account for playback features  
+✅ You need a **Spotify Premium** account for playback features
 ✅ You need access to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
 
 ## Step 1: Create a Spotify App

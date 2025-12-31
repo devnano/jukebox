@@ -12,25 +12,25 @@ def get_refresh_token():
     print("Spotify Refresh Token Generator")
     print("=" * 60)
     print()
-    
+
     # Get credentials from user
     client_id = input("Enter your Spotify Client ID: ").strip()
     if not client_id:
         print("❌ Client ID is required")
         sys.exit(1)
-    
+
     client_secret = input("Enter your Spotify Client Secret: ").strip()
     if not client_secret:
         print("❌ Client Secret is required")
         sys.exit(1)
-    
+
     redirect_uri = input("Enter redirect URI (default: http://localhost:8000/api/spotify/callback/): ").strip()
     if not redirect_uri:
         redirect_uri = 'http://localhost:8000/api/spotify/callback/'
-    
+
     print()
     print("Setting up Spotify OAuth...")
-    
+
     # Required scopes for the jukebox
     scope = ' '.join([
         'user-read-playback-state',
@@ -38,7 +38,7 @@ def get_refresh_token():
         'user-read-currently-playing',
         'streaming',
     ])
-    
+
     try:
         sp_oauth = SpotifyOAuth(
             client_id=client_id,
@@ -46,10 +46,10 @@ def get_refresh_token():
             redirect_uri=redirect_uri,
             scope=scope
         )
-        
+
         # Get authorization URL
         auth_url = sp_oauth.get_authorize_url()
-        
+
         print()
         print("=" * 60)
         print("STEP 1: Authorize the app")
@@ -62,23 +62,23 @@ def get_refresh_token():
         print("After authorizing, you'll be redirected to a URL that starts with:")
         print(f"{redirect_uri}?code=...")
         print()
-        
+
         # Get the redirect response
         response = input("Paste the FULL redirect URL here: ").strip()
-        
+
         if not response:
             print("❌ No URL provided")
             sys.exit(1)
-        
+
         print()
         print("Exchanging code for tokens...")
-        
+
         # Extract code and get token
         code = sp_oauth.parse_response_code(response)
         token_info = sp_oauth.get_access_token(code)
-        
+
         refresh_token = token_info['refresh_token']
-        
+
         print()
         print("=" * 60)
         print("✅ SUCCESS! Your credentials:")
@@ -92,7 +92,7 @@ def get_refresh_token():
         print("/Users/nano/devnano/jukebox/.env")
         print()
         print("=" * 60)
-        
+
     except Exception as e:
         print()
         print(f"❌ Error: {e}")

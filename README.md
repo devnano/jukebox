@@ -1,11 +1,12 @@
 # Jukebox - Collaborative Music Playlist App
 
-A collaborative jukebox web application where users can queue songs from Spotify and YouTube using a token-based system.
+A collaborative jukebox web application where users can queue songs from YouTube (and Spotify) using a token-based system.
 
 ## Features
 
 - **Token-based queueing**: Users get replenishing tokens to add songs
-- **Multi-service support**: Integrate with Spotify and YouTube
+- **YouTube integration**: Search and play any YouTube video/music ⭐ (Recommended)
+- **Spotify support**: Optional Spotify integration (requires approval)
 - **Veto system**: Users can skip songs they don't like (costs extra tokens)
 - **QR code joining**: Easy access via QR code scanning
 - **Google OAuth**: Secure user authentication
@@ -19,15 +20,27 @@ A collaborative jukebox web application where users can queue songs from Spotify
 - **Music APIs**: Spotify Web API, YouTube Data API v3
 - **Database**: SQLite (MVP) / PostgreSQL (production)
 
+## 🚀 Quick Start with YouTube
+
+The easiest way to get started is with YouTube (no OAuth complexity, just an API key!):
+
+1. **Get a YouTube API key** - Follow [YOUTUBE_SETUP.md](YOUTUBE_SETUP.md) (takes 5 minutes)
+2. **Add to `.env` file**: `YOUTUBE_API_KEY=your_key_here`
+3. **Run the app**: Servers are already running!
+4. **Visit**: http://jukebox.devnano.me:3000/jukebox
+5. **Search YouTube** and start playing music! 🎵
+
+See detailed setup instructions below for Google OAuth and other features.
+
 ## Setup Instructions
 
 ### Prerequisites
 
 - Python 3.13+
-- Node.js 18+ (for frontend)
-- Google OAuth credentials
-- Spotify Developer credentials
-- YouTube Data API key
+- Node.js 20+ (for frontend)
+- Google OAuth credentials ([Setup Guide](GOOGLE_OAUTH_CONFIG.md))
+- **YouTube Data API key** ([Setup Guide](YOUTUBE_SETUP.md)) ⭐ **Start here!**
+- Spotify Developer credentials (optional) ([Setup Guide](SPOTIFY_SETUP.md))
 
 ### Backend Setup
 
