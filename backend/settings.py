@@ -191,6 +191,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "http://192.168.1.28:8000",
+    "http://jukebox.devnano.me:3000",  # Dev server on custom domain
+    "http://jukebox.devnano.me:8000",  # Backend on custom domain
     "https://jukebox.devnano.me",  # Production domain
     "http://jukebox.devnano.me",   # Fallback (should redirect to HTTPS)
 ]
@@ -205,6 +207,8 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "http://192.168.1.28:8000",
+    "http://jukebox.devnano.me:3000",  # Dev server on custom domain
+    "http://jukebox.devnano.me:8000",  # Backend on custom domain
     "https://jukebox.devnano.me",  # Production domain
     "http://jukebox.devnano.me",
 ]

@@ -27,13 +27,13 @@ def root_view(request):
 urlpatterns = [
     # Root view
     path('', root_view, name='root'),
-    
+
     # Django admin
     path('admin/', admin.site.urls),
-    
+
     # API endpoints
     path('api/', include('jukebox.urls')),
-    
+
     # Authentication endpoints
     path('api/auth/', include('dj_rest_auth.urls')),
     path('api/auth/registration/', include('dj_rest_auth.registration.urls')),
