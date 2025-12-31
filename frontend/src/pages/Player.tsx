@@ -80,15 +80,6 @@ const Player: React.FC = () => {
       return;
     }
 
-    // Create new player
-    const onPlayerReady = (event: any) => {
-      // Start playing from the saved position
-      const startTime = Math.floor((playbackState?.playback_position_ms || 0) / 1000);
-      if (startTime > 0) {
-        event.target.seekTo(startTime, true);
-      }
-    };
-
     const onPlayerStateChange = (event: any) => {
       // YT.PlayerState.ENDED = 0
       if (event.data === 0) {
@@ -116,10 +107,8 @@ const Player: React.FC = () => {
           playerVars: {
             autoplay: 1,
             rel: 0,
-            start: Math.floor((playbackState?.playback_position_ms || 0) / 1000),
           },
           events: {
-            onReady: onPlayerReady,
             onStateChange: onPlayerStateChange,
           },
         });
@@ -139,7 +128,7 @@ const Player: React.FC = () => {
         youtubePlayerRef.current = null;
       }
     };
-  }, [currentSong, isYouTubeAPIReady, playbackState?.playback_position_ms]);
+  }, [currentSong, isYouTubeAPIReady]);
 
   // Auto-start playback if there are songs queued but nothing playing
   // Only attempt once to prevent restarting when loading from other devices
