@@ -99,39 +99,36 @@ const QueueList: React.FC = () => {
           <ListItem
             key={item.id}
             secondaryAction={
-              item.status === 'skipped' ? null : (
-                <Box sx={{ display: 'flex', gap: 1 }}>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <IconButton
+                  edge="end"
+                  aria-label="veto"
+                  onClick={() => handleVetoClick(item)}
+                  disabled={!canVeto || vetoMutation.isPending}
+                  color="error"
+                  title="Saltear (2 Fichas)"
+                >
+                  <VetoIcon />
+                </IconButton>
+                {item.can_remove && (
                   <IconButton
                     edge="end"
-                    aria-label="veto"
-                    onClick={() => handleVetoClick(item)}
-                    disabled={!canVeto || vetoMutation.isPending}
-                    color="error"
-                    title="Saltear (2 Fichas)"
+                    aria-label="remove"
+                    onClick={() => handleRemoveClick(item)}
+                    disabled={removeMutation.isPending}
                   >
-                    <VetoIcon />
+                    <DeleteIcon />
                   </IconButton>
-                  {item.can_remove && (
-                    <IconButton
-                      edge="end"
-                      aria-label="remove"
-                      onClick={() => handleRemoveClick(item)}
-                      disabled={removeMutation.isPending}
-                    >
-                      <DeleteIcon />
-                    </IconButton>
-                  )}
-                </Box>
-              )
+                )}
+              </Box>
             }
             sx={{
               mb: 1,
               border: 1,
-              borderColor: item.status === 'skipped' ? 'error.main' : 'divider',
+              borderColor: 'divider',
               borderRadius: 1,
-              bgcolor: item.status === 'skipped' ? 'error.light' : 'background.paper',
-              opacity: item.status === 'skipped' ? 0.6 : 1,
-              '&:hover': { bgcolor: item.status === 'skipped' ? 'error.light' : 'action.hover' },
+              bgcolor: 'background.paper',
+              '&:hover': { bgcolor: 'action.hover' },
             }}
           >
             <Box
@@ -158,14 +155,6 @@ const QueueList: React.FC = () => {
               primary={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                   <Typography variant="subtitle1">{item.song.title}</Typography>
-                  {item.status === 'skipped' && (
-                    <Chip
-                      icon={<VetoIcon />}
-                      label="Salteado"
-                      color="error"
-                      size="small"
-                    />
-                  )}
                   <Chip
                     label={item.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
                     size="small"
@@ -181,14 +170,6 @@ const QueueList: React.FC = () => {
                   <Typography variant="caption" color="text.secondary">
                     Elegido por {item.user_name}
                   </Typography>
-                  {item.status === 'skipped' && item.skipped_by_name && (
-                    <>
-                      <br />
-                      <Typography variant="caption" color="error">
-                        Salteado por {item.skipped_by_name}
-                      </Typography>
-                    </>
-                  )}
                 </Box>
               }
             />

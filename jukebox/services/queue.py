@@ -20,10 +20,10 @@ class QueueService:
         Get all queued songs in order.
 
         Returns:
-            QuerySet of QueueItem objects with status 'queued' or 'skipped'
+            QuerySet of QueueItem objects with status 'queued' (upcoming songs only)
         """
         return QueueItem.objects.filter(
-            status__in=['queued', 'skipped']
+            status='queued'
         ).select_related('song', 'user', 'skipped_by').order_by('position')
 
     @staticmethod
