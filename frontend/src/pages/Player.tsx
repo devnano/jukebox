@@ -25,6 +25,7 @@ import { useCurrentSong, useQueue, useHistory } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import JoinQRCode from '../components/JoinQRCode';
 import { playbackApi, queueApi } from '../api/jukeboxApi';
+import { useQueryClient } from '@tanstack/react-query';
 
 // Declare YouTube API types
 declare global {
@@ -35,6 +36,7 @@ declare global {
 }
 
 const Player: React.FC = () => {
+  const queryClient = useQueryClient();
   const { data: currentSong } = useCurrentSong();
   const { data: queue } = useQueue();
   const { data: history } = useHistory();
@@ -86,6 +88,11 @@ const Player: React.FC = () => {
         queueApi.advanceToNext()
           .then(() => {
             console.log('Advanced to next song');
+            // Invalidate all related queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ['currentSong'] });
+            queryClient.invalidateQueries({ queryKey: ['queue'] });
+            queryClient.invalidateQueries({ queryKey: ['playbackState'] });
+            queryClient.invalidateQueries({ queryKey: ['history'] });
           })
           .catch((error) => {
             console.error('Failed to advance to next song:', error);
@@ -132,7 +139,7 @@ const Player: React.FC = () => {
         youtubePlayerRef.current = null;
       }
     };
-  }, [currentSong, isYouTubeAPIReady]);
+  }, [currentSong?.id, currentSong?.song.service, currentSong?.song.service_id, isYouTubeAPIReady, queryClient]);
 
   // Auto-start playback if there are songs queued but nothing playing
   // Only attempt once to prevent restarting when loading from other devices
