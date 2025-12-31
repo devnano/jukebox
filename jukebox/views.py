@@ -165,6 +165,44 @@ class QueueViewSet(viewsets.ViewSet):
         else:
             return Response({'error': message}, status=status.HTTP_400_BAD_REQUEST)
 
+    @action(detail=True, methods=['post'])
+    def veto_queued(self, request, pk=None):
+        """Veto/skip a queued song (not currently playing)."""
+        try:
+            queue_item = QueueItem.objects.get(pk=pk, status='queued')
+        except QueueItem.DoesNotExist:
+            return Response({'error': 'Song not found in queue or already played'}, status=status.HTTP_404_NOT_FOUND)
+
+        # Check if user is admin (free veto)
+        is_admin = request.user.is_admin_user
+        
+        if not is_admin:
+            # Check if user has enough tokens (2 for veto)
+            config = AppConfig.get_solo()
+            veto_cost = config.veto_cost
+            
+            if not TokenService.can_afford(request.user, veto_cost):
+                return Response(
+                    {'error': f'Insufficient tokens. Need {veto_cost} tokens to veto.'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            
+            # Spend tokens
+            if not TokenService.spend_tokens(request.user, veto_cost):
+                return Response({'error': 'Failed to spend tokens'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Mark as skipped
+        queue_item.status = 'skipped'
+        queue_item.skipped_by = request.user
+        queue_item.save()
+
+        logger.info(f"User {request.user.id} vetoed queued song '{queue_item.song.title}' (ID: {queue_item.id})")
+
+        return Response({
+            'message': 'Song vetoed and removed from queue',
+            'refunded_tokens': 0 if is_admin else veto_cost
+        }, status=status.HTTP_200_OK)
+
     @action(detail=False, methods=['get'])
     def history(self, request):
         """

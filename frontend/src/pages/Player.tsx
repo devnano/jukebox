@@ -103,7 +103,7 @@ const Player: React.FC = () => {
     if (!playbackState || !playbackState.is_playing || !playbackState.started_at) {
       return playbackState?.playback_position_ms || 0;
     }
-    
+
     const startedAt = new Date(playbackState.started_at).getTime();
     const now = Date.now();
     const elapsedMs = now - startedAt;

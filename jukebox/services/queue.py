@@ -20,9 +20,11 @@ class QueueService:
         Get all queued songs in order.
 
         Returns:
-            QuerySet of QueueItem objects with status 'queued'
+            QuerySet of QueueItem objects with status 'queued' or 'skipped'
         """
-        return QueueItem.objects.filter(status='queued').select_related('song', 'user').order_by('position')
+        return QueueItem.objects.filter(
+            status__in=['queued', 'skipped']
+        ).select_related('song', 'user', 'skipped_by').order_by('position')
 
     @staticmethod
     def get_currently_playing():

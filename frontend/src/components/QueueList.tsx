@@ -24,15 +24,20 @@ import {
 import {
   Delete as DeleteIcon,
   MusicNote as MusicIcon,
+  Block as VetoIcon,
 } from '@mui/icons-material';
-import { useQueue, useRemoveFromQueue } from '../hooks/useQueue';
+import { useQueue, useRemoveFromQueue, useVetoQueuedSong } from '../hooks/useQueue';
+import { useTokenBalance } from '../hooks/useTokens';
 import { formatDuration } from '../utils/formatTime';
 import { QueueItem } from '../types';
 
 const QueueList: React.FC = () => {
   const { data: queue, isLoading } = useQueue();
   const removeMutation = useRemoveFromQueue();
+  const vetoMutation = useVetoQueuedSong();
+  const { data: tokenBalance } = useTokenBalance();
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
+  const [vetoDialogOpen, setVetoDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<QueueItem | null>(null);
 
   const handleRemoveClick = (item: QueueItem) => {
@@ -50,6 +55,24 @@ const QueueList: React.FC = () => {
       });
     }
   };
+
+  const handleVetoClick = (item: QueueItem) => {
+    setSelectedItem(item);
+    setVetoDialogOpen(true);
+  };
+
+  const handleVeto = () => {
+    if (selectedItem) {
+      vetoMutation.mutate(selectedItem.id, {
+        onSuccess: () => {
+          setVetoDialogOpen(false);
+          setSelectedItem(null);
+        },
+      });
+    }
+  };
+
+  const canVeto = tokenBalance && tokenBalance.current_tokens >= 2;
 
   if (isLoading) {
     return <Typography>Cargando...</Typography>;
@@ -76,23 +99,39 @@ const QueueList: React.FC = () => {
           <ListItem
             key={item.id}
             secondaryAction={
-              item.can_remove && (
-                <IconButton
-                  edge="end"
-                  aria-label="remove"
-                  onClick={() => handleRemoveClick(item)}
-                  disabled={removeMutation.isPending}
-                >
-                  <DeleteIcon />
-                </IconButton>
+              item.status === 'skipped' ? null : (
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <IconButton
+                    edge="end"
+                    aria-label="veto"
+                    onClick={() => handleVetoClick(item)}
+                    disabled={!canVeto || vetoMutation.isPending}
+                    color="error"
+                    title="Saltear (2 Fichas)"
+                  >
+                    <VetoIcon />
+                  </IconButton>
+                  {item.can_remove && (
+                    <IconButton
+                      edge="end"
+                      aria-label="remove"
+                      onClick={() => handleRemoveClick(item)}
+                      disabled={removeMutation.isPending}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  )}
+                </Box>
               )
             }
             sx={{
               mb: 1,
               border: 1,
-              borderColor: 'divider',
+              borderColor: item.status === 'skipped' ? 'error.main' : 'divider',
               borderRadius: 1,
-              '&:hover': { bgcolor: 'action.hover' },
+              bgcolor: item.status === 'skipped' ? 'error.light' : 'background.paper',
+              opacity: item.status === 'skipped' ? 0.6 : 1,
+              '&:hover': { bgcolor: item.status === 'skipped' ? 'error.light' : 'action.hover' },
             }}
           >
             <Box
@@ -119,6 +158,14 @@ const QueueList: React.FC = () => {
               primary={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                   <Typography variant="subtitle1">{item.song.title}</Typography>
+                  {item.status === 'skipped' && (
+                    <Chip
+                      icon={<VetoIcon />}
+                      label="Salteado"
+                      color="error"
+                      size="small"
+                    />
+                  )}
                   <Chip
                     label={item.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
                     size="small"
@@ -134,6 +181,14 @@ const QueueList: React.FC = () => {
                   <Typography variant="caption" color="text.secondary">
                     Metido por {item.user_name}
                   </Typography>
+                  {item.status === 'skipped' && item.skipped_by_name && (
+                    <>
+                      <br />
+                      <Typography variant="caption" color="error">
+                        Salteado por {item.skipped_by_name}
+                      </Typography>
+                    </>
+                  )}
                 </Box>
               }
             />
@@ -152,6 +207,22 @@ const QueueList: React.FC = () => {
           <Button onClick={() => setRemoveDialogOpen(false)}>Nah</Button>
           <Button onClick={handleRemove} color="error" variant="contained" disabled={removeMutation.isPending}>
             {removeMutation.isPending ? 'Sacando...' : 'Dale, sacar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={vetoDialogOpen} onClose={() => setVetoDialogOpen(false)}>
+        <DialogTitle>Saltear este tema?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Seguro querés saltear "{selectedItem?.song.title}"? Te va a costar 2 fichas
+            y el tema no va a sonar.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setVetoDialogOpen(false)}>Nah</Button>
+          <Button onClick={handleVeto} color="error" variant="contained" disabled={vetoMutation.isPending || !canVeto}>
+            {vetoMutation.isPending ? 'Salteando...' : 'Dale, saltear (2 Fichas)'}
           </Button>
         </DialogActions>
       </Dialog>

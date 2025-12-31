@@ -101,3 +101,19 @@ export const useHistory = () => {
   });
 };
 
+export const useVetoQueuedSong = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const response = await queueApi.vetoQueuedSong(id);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['queue'] });
+      queryClient.invalidateQueries({ queryKey: ['tokenBalance'] });
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+    },
+  });
+};
+

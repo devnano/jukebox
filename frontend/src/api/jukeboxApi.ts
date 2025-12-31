@@ -41,6 +41,7 @@ export const queueApi = {
   getCurrentSong: () => apiClient.get<QueueItem>('/queue/current/'),
   getHistory: () => apiClient.get<QueueItem[]>('/queue/history/'),
   vetoCurrentSong: () => apiClient.post<{ message: string }>('/queue/veto/'),
+  vetoQueuedSong: (id: number) => apiClient.post<{ message: string; refunded_tokens: number }>(`/queue/${id}/veto_queued/`),
   advanceToNext: () => apiClient.post<{ message: string; queue_item?: QueueItem }>('/queue/advance/'),
 };
 
