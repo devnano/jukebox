@@ -4,7 +4,7 @@ YouTube is simpler to set up than Spotify - you just need an API key!
 
 ## Prerequisites
 
-✅ Google account (you already have one from OAuth setup)  
+✅ Google account (you already have one from OAuth setup)
 ✅ Access to [Google Cloud Console](https://console.cloud.google.com/)
 
 ## Step 1: Enable YouTube Data API v3
@@ -217,7 +217,7 @@ Features:
 
 After setup is complete:
 1. ✅ Search for songs using YouTube
-2. ✅ Add songs to the queue  
+2. ✅ Add songs to the queue
 3. ✅ Use the Player page for playback
 4. ✅ Scan QR code to join from mobile devices
 5. 🎉 Enjoy your jukebox!

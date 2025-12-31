@@ -2,7 +2,7 @@
  * Main App component with routing
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
@@ -11,6 +11,7 @@ import Login from './pages/Login';
 import Jukebox from './pages/Jukebox';
 import Player from './pages/Player';
 import { CircularProgress, Box } from '@mui/material';
+import apiClient from './api/client';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -82,6 +83,13 @@ const AppRoutes: React.FC = () => {
 };
 
 function App() {
+  // Fetch CSRF token on app load
+  useEffect(() => {
+    apiClient.get('/csrf/').catch((error) => {
+      console.warn('Failed to fetch CSRF token:', error);
+    });
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider theme={theme}>

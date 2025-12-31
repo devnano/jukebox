@@ -18,5 +18,6 @@ router.register(r'config', views.ConfigViewSet, basename='config')
 urlpatterns = [
     path('', include(router.urls)),
     path('health/', views.health_check, name='health-check'),
+    path('csrf/', views.csrf_token, name='csrf-token'),
 ]
 

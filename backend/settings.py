@@ -213,6 +213,12 @@ CSRF_TRUSTED_ORIGINS = [
     "http://jukebox.devnano.me",
 ]
 
+# CSRF Cookie Settings for cross-origin requests
+CSRF_COOKIE_SAMESITE = 'Lax'  # Allow cross-origin with credentials
+CSRF_COOKIE_HTTPONLY = False  # Allow JavaScript to read the cookie
+CSRF_COOKIE_SECURE = False  # Set to True in production with HTTPS
+CSRF_USE_SESSIONS = False  # Use cookie-based CSRF tokens
+
 # Optionally allow all origins in DEBUG mode (less secure)
 # if DEBUG:
 #     CORS_ALLOW_ALL_ORIGINS = True

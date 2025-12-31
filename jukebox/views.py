@@ -258,3 +258,16 @@ def health_check(request):
         'spotify_available': get_spotify_service().is_available(),
         'youtube_available': get_youtube_service().is_available(),
     })
+
+
+# CSRF token endpoint
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def csrf_token(request):
+    """
+    Get CSRF token.
+    This endpoint ensures the CSRF cookie is set for the client.
+    """
+    from django.middleware.csrf import get_token
+    token = get_token(request)
+    return Response({'csrfToken': token})
