@@ -24,7 +24,15 @@ import { useCurrentSong, useQueue } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import JoinQRCode from '../components/JoinQRCode';
 import { formatDuration } from '../utils/formatTime';
-import { playbackApi } from '../api/jukeboxApi';
+import { playbackApi, queueApi } from '../api/jukeboxApi';
+
+// Declare YouTube API types
+declare global {
+  interface Window {
+    YT: any;
+    onYouTubeIframeAPIReady: () => void;
+  }
+}
 
 const Player: React.FC = () => {
   const { data: currentSong } = useCurrentSong();
@@ -33,6 +41,105 @@ const Player: React.FC = () => {
   const hasAttemptedStart = useRef(false);
   const [lastSongId, setLastSongId] = useState<number | null>(null);
   const positionUpdateInterval = useRef<NodeJS.Timeout | null>(null);
+  const youtubePlayerRef = useRef<any>(null);
+  const [isYouTubeAPIReady, setIsYouTubeAPIReady] = useState(false);
+
+  // Load YouTube IFrame API
+  useEffect(() => {
+    // Check if API is already loaded
+    if (window.YT && window.YT.Player) {
+      setIsYouTubeAPIReady(true);
+      return;
+    }
+
+    // Load the API script
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    const firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode?.insertBefore(tag, firstScriptTag);
+
+    // Set up callback for when API is ready
+    window.onYouTubeIframeAPIReady = () => {
+      setIsYouTubeAPIReady(true);
+    };
+
+    return () => {
+      // Cleanup
+      window.onYouTubeIframeAPIReady = () => {};
+    };
+  }, []);
+
+  // Initialize YouTube player when song changes
+  useEffect(() => {
+    if (!currentSong || currentSong.song.service !== 'youtube' || !isYouTubeAPIReady) {
+      // Cleanup existing player if switching away from YouTube
+      if (youtubePlayerRef.current) {
+        youtubePlayerRef.current.destroy();
+        youtubePlayerRef.current = null;
+      }
+      return;
+    }
+
+    // Create new player
+    const onPlayerReady = (event: any) => {
+      // Start playing from the saved position
+      const startTime = Math.floor((playbackState?.playback_position_ms || 0) / 1000);
+      if (startTime > 0) {
+        event.target.seekTo(startTime, true);
+      }
+    };
+
+    const onPlayerStateChange = (event: any) => {
+      // YT.PlayerState.ENDED = 0
+      if (event.data === 0) {
+        console.log('YouTube video ended, advancing to next song...');
+        queueApi.advanceToNext()
+          .then(() => {
+            console.log('Advanced to next song');
+          })
+          .catch((error) => {
+            console.error('Failed to advance to next song:', error);
+          });
+      }
+    };
+
+    // Destroy existing player before creating new one
+    if (youtubePlayerRef.current) {
+      youtubePlayerRef.current.destroy();
+    }
+
+    // Create new player with a slight delay to ensure DOM is ready
+    const timer = setTimeout(() => {
+      try {
+        youtubePlayerRef.current = new window.YT.Player('youtube-player', {
+          videoId: currentSong.song.service_id,
+          playerVars: {
+            autoplay: 1,
+            rel: 0,
+            start: Math.floor((playbackState?.playback_position_ms || 0) / 1000),
+          },
+          events: {
+            onReady: onPlayerReady,
+            onStateChange: onPlayerStateChange,
+          },
+        });
+      } catch (error) {
+        console.error('Failed to create YouTube player:', error);
+      }
+    }, 100);
+
+    return () => {
+      clearTimeout(timer);
+      if (youtubePlayerRef.current) {
+        try {
+          youtubePlayerRef.current.destroy();
+        } catch (error) {
+          console.error('Error destroying YouTube player:', error);
+        }
+        youtubePlayerRef.current = null;
+      }
+    };
+  }, [currentSong, isYouTubeAPIReady, playbackState?.playback_position_ms]);
 
   // Auto-start playback if there are songs queued but nothing playing
   // Only attempt once to prevent restarting when loading from other devices
@@ -158,16 +265,9 @@ const Player: React.FC = () => {
                       boxShadow: 3,
                     }}
                   >
-                    <iframe
-                      key={`${currentSong.id}-${playbackState?.playback_position_ms || 0}`}
-                      width="100%"
-                      height="100%"
-                      src={`https://www.youtube.com/embed/${currentSong.song.service_id}?autoplay=1&rel=0&start=${Math.floor((playbackState?.playback_position_ms || 0) / 1000)}`}
-                      title={currentSong.song.title}
-                      frameBorder="0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      style={{ display: 'block' }}
+                    <div
+                      id="youtube-player"
+                      style={{ width: '100%', height: '100%' }}
                     />
                   </Box>
                 )}
@@ -197,7 +297,7 @@ const Player: React.FC = () => {
                   {currentSong.song.artist}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mt: 1 }}>
-                  <Avatar 
+                  <Avatar
                     sx={{ width: 32, height: 32 }}
                   >
                     {currentSong.user_name.charAt(0).toUpperCase()}
