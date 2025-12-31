@@ -7,14 +7,33 @@ from django.urls import path, include, re_path
 from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
+from django.http import JsonResponse
+
+def root_view(request):
+    """Simple root view for development."""
+    return JsonResponse({
+        'message': 'Jukebox API Server',
+        'frontend': 'http://localhost:3000' if settings.DEBUG else '/',
+        'api': '/api/',
+        'admin': '/admin/',
+        'docs': {
+            'health': '/api/health/',
+            'auth': '/api/auth/',
+            'queue': '/api/queue/',
+            'music_search': '/api/music/search/?q=query',
+        }
+    })
 
 urlpatterns = [
+    # Root view
+    path('', root_view, name='root'),
+    
     # Django admin
     path('admin/', admin.site.urls),
-
+    
     # API endpoints
     path('api/', include('jukebox.urls')),
-
+    
     # Authentication endpoints
     path('api/auth/', include('dj_rest_auth.urls')),
     path('api/auth/registration/', include('dj_rest_auth.registration.urls')),
@@ -26,8 +45,9 @@ if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
 
-# Serve React app (catch-all for frontend routes)
-# This should be last so API routes take precedence
-urlpatterns += [
-    re_path(r'^.*$', TemplateView.as_view(template_name='index.html'), name='frontend'),
-]
+# Serve React app (catch-all for frontend routes) only in production
+# In development, React runs on its own dev server (localhost:3000)
+if not settings.DEBUG:
+    urlpatterns += [
+        re_path(r'^.*$', TemplateView.as_view(template_name='index.html'), name='frontend'),
+    ]

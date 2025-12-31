@@ -5,7 +5,6 @@
 import React from 'react';
 import {
   Container,
-  Grid,
   Paper,
   AppBar,
   Toolbar,
@@ -15,6 +14,7 @@ import {
   Avatar,
   Menu,
   MenuItem,
+  Stack,
 } from '@mui/material';
 import {
   Logout as LogoutIcon,
@@ -66,7 +66,7 @@ const Jukebox: React.FC = () => {
               <AccountIcon />
             )}
           </IconButton>
-          
+
           <Menu
             anchorEl={anchorEl}
             open={Boolean(anchorEl)}
@@ -89,41 +89,36 @@ const Jukebox: React.FC = () => {
       </AppBar>
 
       <Container maxWidth="xl" sx={{ mt: 3, mb: 3 }}>
-        <Grid container spacing={3}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
           {/* Now Playing - Left Column */}
-          <Grid item xs={12} md={4}>
+          <Box sx={{ width: { xs: '100%', md: '33%' } }}>
             <NowPlaying />
-          </Grid>
+          </Box>
 
           {/* Queue and Search - Right Column */}
-          <Grid item xs={12} md={8}>
-            <Grid container spacing={3}>
+          <Box sx={{ width: { xs: '100%', md: '67%' } }}>
+            <Stack spacing={3}>
               {/* Queue List */}
-              <Grid item xs={12}>
-                <Paper sx={{ p: 2 }}>
-                  <Typography variant="h6" gutterBottom>
-                    Queue
-                  </Typography>
-                  <QueueList />
-                </Paper>
-              </Grid>
+              <Paper sx={{ p: 2 }}>
+                <Typography variant="h6" gutterBottom>
+                  Queue
+                </Typography>
+                <QueueList />
+              </Paper>
 
               {/* Search */}
-              <Grid item xs={12}>
-                <Paper sx={{ p: 2 }}>
-                  <Typography variant="h6" gutterBottom>
-                    Search Music
-                  </Typography>
-                  <SearchMusic />
-                </Paper>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
+              <Paper sx={{ p: 2 }}>
+                <Typography variant="h6" gutterBottom>
+                  Search Music
+                </Typography>
+                <SearchMusic />
+              </Paper>
+            </Stack>
+          </Box>
+        </Stack>
       </Container>
     </Box>
   );
 };
 
 export default Jukebox;
-

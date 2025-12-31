@@ -202,7 +202,7 @@ Frontend will be available at: http://localhost:3000
 
 ### Music Service Issues
 
-**Spotify search not working**: 
+**Spotify search not working**:
 - Verify Spotify credentials in `.env`
 - Check that AppConfig in Django admin has the correct credentials
 

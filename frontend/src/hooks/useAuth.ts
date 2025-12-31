@@ -20,7 +20,7 @@ export const useCurrentUser = () => {
 
 export const useLogout = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async () => {
       await authApi.logout();

@@ -127,7 +127,7 @@ const NowPlaying: React.FC = () => {
           >
             Veto (2 Tokens)
           </Button>
-          
+
           {!canVeto && (
             <Typography variant="caption" color="error" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
               Need 2 tokens to veto

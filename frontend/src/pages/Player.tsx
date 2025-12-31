@@ -6,7 +6,6 @@ import React from 'react';
 import {
   Box,
   Container,
-  Grid,
   Typography,
   Paper,
   List,
@@ -15,6 +14,7 @@ import {
   Avatar,
   Chip,
   LinearProgress,
+  Stack,
 } from '@mui/material';
 import {
   MusicNote as MusicIcon,
@@ -43,9 +43,9 @@ const Player: React.FC = () => {
       }}
     >
       <Container maxWidth="xl">
-        <Grid container spacing={3}>
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
           {/* Main Display - Left Side */}
-          <Grid item xs={12} md={8}>
+          <Box sx={{ width: { xs: '100%', md: '67%' } }}>
             {currentSong ? (
               <Paper
                 elevation={4}
@@ -134,75 +134,68 @@ const Player: React.FC = () => {
                 </Typography>
               </Paper>
             )}
-          </Grid>
+          </Box>
 
           {/* Queue Preview and QR Code - Right Side */}
-          <Grid item xs={12} md={4}>
-            <Grid container spacing={3}>
+          <Box sx={{ width: { xs: '100%', md: '33%' } }}>
+            <Stack spacing={3}>
               {/* QR Code */}
-              <Grid item xs={12}>
-                <JoinQRCode size={250} />
-              </Grid>
+              <JoinQRCode size={250} />
 
               {/* Queue Count */}
-              <Grid item xs={12}>
-                <Paper sx={{ p: 2, textAlign: 'center' }}>
-                  <PeopleIcon sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
-                  <Typography variant="h4">{queue?.length || 0}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    Songs in Queue
-                  </Typography>
-                </Paper>
-              </Grid>
+              <Paper sx={{ p: 2, textAlign: 'center' }}>
+                <PeopleIcon sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
+                <Typography variant="h4">{queue?.length || 0}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Songs in Queue
+                </Typography>
+              </Paper>
 
               {/* Up Next */}
-              <Grid item xs={12}>
-                <Paper sx={{ p: 2 }}>
-                  <Typography variant="h6" gutterBottom>
-                    Up Next
+              <Paper sx={{ p: 2 }}>
+                <Typography variant="h6" gutterBottom>
+                  Up Next
+                </Typography>
+                {queue && queue.length > 0 ? (
+                  <List dense>
+                    {queue.slice(0, 5).map((item, index) => (
+                      <ListItem key={item.id} sx={{ px: 0 }}>
+                        <Box sx={{ mr: 1, minWidth: 25, color: 'text.secondary' }}>
+                          #{index + 1}
+                        </Box>
+                        <Avatar
+                          src={item.song.thumbnail_url || undefined}
+                          variant="rounded"
+                          sx={{ mr: 1, width: 40, height: 40 }}
+                        >
+                          <MusicIcon />
+                        </Avatar>
+                        <ListItemText
+                          primary={item.song.title}
+                          secondary={item.song.artist}
+                          primaryTypographyProps={{ noWrap: true }}
+                          secondaryTypographyProps={{ noWrap: true }}
+                        />
+                      </ListItem>
+                    ))}
+                    {queue.length > 5 && (
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
+                        +{queue.length - 5} more songs
+                      </Typography>
+                    )}
+                  </List>
+                ) : (
+                  <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
+                    Queue is empty
                   </Typography>
-                  {queue && queue.length > 0 ? (
-                    <List dense>
-                      {queue.slice(0, 5).map((item, index) => (
-                        <ListItem key={item.id} sx={{ px: 0 }}>
-                          <Box sx={{ mr: 1, minWidth: 25, color: 'text.secondary' }}>
-                            #{index + 1}
-                          </Box>
-                          <Avatar
-                            src={item.song.thumbnail_url || undefined}
-                            variant="rounded"
-                            sx={{ mr: 1, width: 40, height: 40 }}
-                          >
-                            <MusicIcon />
-                          </Avatar>
-                          <ListItemText
-                            primary={item.song.title}
-                            secondary={item.song.artist}
-                            primaryTypographyProps={{ noWrap: true }}
-                            secondaryTypographyProps={{ noWrap: true }}
-                          />
-                        </ListItem>
-                      ))}
-                      {queue.length > 5 && (
-                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
-                          +{queue.length - 5} more songs
-                        </Typography>
-                      )}
-                    </List>
-                  ) : (
-                    <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
-                      Queue is empty
-                    </Typography>
-                  )}
-                </Paper>
-              </Grid>
-            </Grid>
-          </Grid>
-        </Grid>
+                )}
+              </Paper>
+            </Stack>
+          </Box>
+        </Stack>
       </Container>
     </Box>
   );
 };
 
 export default Player;
-

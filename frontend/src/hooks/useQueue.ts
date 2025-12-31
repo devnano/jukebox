@@ -39,7 +39,7 @@ export const useCurrentSong = () => {
 
 export const useAddToQueue = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (data: AddToQueueRequest) => {
       const response = await queueApi.addToQueue(data);
@@ -54,7 +54,7 @@ export const useAddToQueue = () => {
 
 export const useRemoveFromQueue = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async (id: number) => {
       const response = await queueApi.removeFromQueue(id);
@@ -69,7 +69,7 @@ export const useRemoveFromQueue = () => {
 
 export const useVetoSong = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: async () => {
       const response = await queueApi.vetoCurrentSong();

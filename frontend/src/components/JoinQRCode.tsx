@@ -4,7 +4,7 @@
 
 import React from 'react';
 import { Box, Paper, Typography } from '@mui/material';
-import QRCode from 'qrcode.react';
+import { QRCodeSVG } from 'qrcode.react';
 
 interface JoinQRCodeProps {
   size?: number;
@@ -26,7 +26,7 @@ const JoinQRCode: React.FC<JoinQRCodeProps> = ({ size = 200 }) => {
         Scan to Join
       </Typography>
       <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}>
-        <QRCode
+        <QRCodeSVG
           value={appUrl}
           size={size}
           level="M"

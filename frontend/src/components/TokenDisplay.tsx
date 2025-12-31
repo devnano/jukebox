@@ -30,14 +30,14 @@ const TokenDisplay: React.FC = () => {
           size="small"
         />
       </Box>
-      
+
       <LinearProgress
         variant="determinate"
         value={percentage}
         color={isLow ? 'error' : isFull ? 'success' : 'primary'}
         sx={{ height: 8, borderRadius: 1 }}
       />
-      
+
       {!isFull && (
         <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
           Next token in: {formatCountdown(tokenPool.next_refill_seconds)}

@@ -11,10 +11,10 @@ export const formatDuration = (ms: number): string => {
 
 export const formatCountdown = (seconds: number): string => {
   if (seconds <= 0) return 'Refilling...';
-  
+
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
-  
+
   if (minutes > 0) {
     return `${minutes}m ${remainingSeconds}s`;
   }

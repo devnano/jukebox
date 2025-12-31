@@ -17,7 +17,7 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-this-in-produc
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,192.168.1.28', cast=Csv())
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1,192.168.1.28,jukebox.devnano.me', cast=Csv())
 
 
 # Application definition
@@ -191,6 +191,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "http://192.168.1.28:8000",
+    "https://jukebox.devnano.me",  # Production domain
+    "http://jukebox.devnano.me",   # Fallback (should redirect to HTTPS)
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -203,6 +205,8 @@ CSRF_TRUSTED_ORIGINS = [
     "http://localhost:8000",
     "http://127.0.0.1:8000",
     "http://192.168.1.28:8000",
+    "https://jukebox.devnano.me",  # Production domain
+    "http://jukebox.devnano.me",
 ]
 
 # Optionally allow all origins in DEBUG mode (less secure)
@@ -267,14 +271,15 @@ REST_AUTH = {
 # Application-specific settings
 
 # Application URLs (for QR codes and frontend/backend communication)
-FRONTEND_URL = config('FRONTEND_URL', default='http://192.168.1.28:3000')
-BACKEND_URL = config('BACKEND_URL', default='http://192.168.1.28:8000')
-APP_URL = config('APP_URL', default='http://192.168.1.28:3000')  # Used for QR code generation
+# Use production domain by default, fallback to local IP for development
+FRONTEND_URL = config('FRONTEND_URL', default='https://jukebox.devnano.me')
+BACKEND_URL = config('BACKEND_URL', default='https://jukebox.devnano.me')
+APP_URL = config('APP_URL', default='https://jukebox.devnano.me')  # Used for QR code generation
 
 # Spotify API credentials
 SPOTIFY_CLIENT_ID = config('SPOTIFY_CLIENT_ID', default='')
 SPOTIFY_CLIENT_SECRET = config('SPOTIFY_CLIENT_SECRET', default='')
-SPOTIFY_REDIRECT_URI = config('SPOTIFY_REDIRECT_URI', default='http://192.168.1.28:8000/api/spotify/callback/')
+SPOTIFY_REDIRECT_URI = config('SPOTIFY_REDIRECT_URI', default='https://jukebox.devnano.me/api/spotify/callback/')
 
 # YouTube API credentials
 YOUTUBE_API_KEY = config('YOUTUBE_API_KEY', default='')

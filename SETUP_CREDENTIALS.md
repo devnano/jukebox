@@ -13,6 +13,8 @@ http://192.168.1.28:8000
 http://localhost:3000
 http://127.0.0.1:3000
 http://192.168.1.28:3000
+https://jukebox.devnano.me
+http://jukebox.devnano.me
 ```
 
 **Authorized redirect URIs:**
@@ -20,6 +22,8 @@ http://192.168.1.28:3000
 http://localhost:8000/accounts/google/login/callback/
 http://127.0.0.1:8000/accounts/google/login/callback/
 http://192.168.1.28:8000/accounts/google/login/callback/
+https://jukebox.devnano.me/accounts/google/login/callback/
+http://jukebox.devnano.me/accounts/google/login/callback/
 ```
 
 ### 2. Spotify Developer Dashboard

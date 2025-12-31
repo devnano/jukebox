@@ -8,8 +8,9 @@ import GoogleIcon from '@mui/icons-material/Google';
 
 const Login: React.FC = () => {
   const handleGoogleLogin = () => {
-    // Redirect to Django's Google OAuth URL
-    window.location.href = `${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/accounts/google/login/`;
+    // Redirect to Django's Google OAuth URL (note: not under /api/)
+    const backendUrl = process.env.REACT_APP_API_URL?.replace('/api', '') || 'http://localhost:8000';
+    window.location.href = `${backendUrl}/accounts/google/login/`;
   };
 
   return (
@@ -40,7 +41,7 @@ const Login: React.FC = () => {
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
             Queue songs with tokens, veto tracks you don't like, and enjoy music together!
           </Typography>
-          
+
           <Button
             variant="contained"
             size="large"
@@ -51,7 +52,7 @@ const Login: React.FC = () => {
           >
             Sign in with Google
           </Button>
-          
+
           <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: 'block' }}>
             Sign in to get started with your token balance
           </Typography>
