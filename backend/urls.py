@@ -11,11 +11,21 @@ from django.http import JsonResponse
 
 def root_view(request):
     """Simple root view for development."""
+    # Determine frontend URL based on request host
+    host = request.get_host()
+    if 'jukebox.devnano.me' in host:
+        frontend_url = 'http://jukebox.devnano.me:3000'
+    elif '192.168.1.28' in host:
+        frontend_url = 'http://192.168.1.28:3000'
+    else:
+        frontend_url = 'http://localhost:3000' if settings.DEBUG else '/'
+    
     return JsonResponse({
         'message': 'Jukebox API Server',
-        'frontend': 'http://localhost:3000' if settings.DEBUG else '/',
+        'frontend': frontend_url,
         'api': '/api/',
         'admin': '/admin/',
+        'oauth_callback': f"http://{host}/accounts/google/login/callback/",
         'docs': {
             'health': '/api/health/',
             'auth': '/api/auth/',
