@@ -162,7 +162,7 @@ const Player: React.FC = () => {
     return () => clearTimeout(timer);
   }, [currentSong, queue]); // Re-check when data changes
 
-  // Periodically update playback position to backend
+  // Periodically update playback position to backend (only for non-YouTube songs)
   useEffect(() => {
     // Clear existing interval
     if (positionUpdateInterval.current) {
@@ -175,6 +175,11 @@ const Player: React.FC = () => {
       return;
     }
 
+    // Don't track position for YouTube videos - YouTube Player API handles this
+    if (currentSong.song.service === 'youtube') {
+      return;
+    }
+
     // Check if song changed
     if (lastSongId !== currentSong.id) {
       setLastSongId(currentSong.id);
@@ -182,7 +187,7 @@ const Player: React.FC = () => {
       return;
     }
 
-    // Update position every 5 seconds
+    // Update position every 5 seconds (only for Spotify)
     positionUpdateInterval.current = setInterval(() => {
       const position = getCurrentPosition();
       playbackApi.updatePosition(position).catch((error) => {
@@ -203,6 +208,15 @@ const Player: React.FC = () => {
       return playbackState?.playback_position_ms || 0;
     }
 
+    // For YouTube videos, don't calculate accumulated time - YouTube handles playback
+    if (currentSong?.song.service === 'youtube') {
+      const startedAt = new Date(playbackState.started_at).getTime();
+      const now = Date.now();
+      const elapsedMs = now - startedAt;
+      return elapsedMs;
+    }
+
+    // For other services (like Spotify), calculate from saved position
     const startedAt = new Date(playbackState.started_at).getTime();
     const now = Date.now();
     const elapsedMs = now - startedAt;
