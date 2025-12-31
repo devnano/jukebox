@@ -1,0 +1,23 @@
+# Django and REST Framework
+Django==4.2.9
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+
+# Authentication
+django-allauth==0.57.0
+dj-rest-auth==5.0.2
+
+# Database
+# psycopg2-binary==2.9.9  # Commented out - has Python 3.13 compatibility issues. Use SQLite for MVP
+
+# Music APIs
+spotipy==2.23.0
+google-api-python-client==2.111.0
+
+# Environment variables
+python-decouple==3.8
+
+# Utilities
+pytz==2023.3
+requests==2.31.0
+
