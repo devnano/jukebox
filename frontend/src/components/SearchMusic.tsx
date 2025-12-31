@@ -106,7 +106,7 @@ const SearchMusic: React.FC = () => {
 
       {!canAddToQueue && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          Necesitás al menos 1 ficha para meter temas a la lista
+          Necesitás al menos 1 ficha para agregar temas a la lista
         </Alert>
       )}
 
@@ -147,7 +147,7 @@ const SearchMusic: React.FC = () => {
                   disabled={!canAddToQueue || addToQueueMutation.isPending}
                   size="small"
                 >
-                  Meter (1 Ficha)
+                  Agregar a la lista (1 Ficha)
                 </Button>
               }
             >
