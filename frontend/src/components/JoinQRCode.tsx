@@ -1,0 +1,47 @@
+/**
+ * QR Code component for easy user joining
+ */
+
+import React from 'react';
+import { Box, Paper, Typography } from '@mui/material';
+import QRCode from 'qrcode.react';
+
+interface JoinQRCodeProps {
+  size?: number;
+}
+
+const JoinQRCode: React.FC<JoinQRCodeProps> = ({ size = 200 }) => {
+  const appUrl = window.location.origin;
+
+  return (
+    <Paper
+      elevation={3}
+      sx={{
+        p: 3,
+        textAlign: 'center',
+        bgcolor: 'background.paper',
+      }}
+    >
+      <Typography variant="h6" gutterBottom>
+        Scan to Join
+      </Typography>
+      <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}>
+        <QRCode
+          value={appUrl}
+          size={size}
+          level="M"
+          includeMargin
+        />
+      </Box>
+      <Typography variant="body2" color="text.secondary">
+        Scan with your phone to add songs
+      </Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+        {appUrl}
+      </Typography>
+    </Paper>
+  );
+};
+
+export default JoinQRCode;
+
