@@ -153,7 +153,7 @@ class QueueViewSet(viewsets.ViewSet):
         if current_song:
             serializer = QueueItemSerializer(current_song, context={'request': request})
             return Response(serializer.data)
-        return Response({'message': 'No song currently playing'}, status=status.HTTP_200_OK)
+        return Response({'message': 'No song currently playing'}, status=status.HTTP_404_NOT_FOUND)
 
     @action(detail=False, methods=['post'])
     def veto(self, request):

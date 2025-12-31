@@ -24,9 +24,13 @@ export const useCurrentSong = () => {
     queryFn: async () => {
       try {
         const response = await queueApi.getCurrentSong();
+        // Check if response has a message field (no song playing)
+        if ((response.data as any).message) {
+          return null;
+        }
         return response.data;
       } catch (error: any) {
-        if (error.response?.status === 404 || error.response?.data?.message) {
+        if (error.response?.status === 404) {
           return null;
         }
         throw error;

@@ -44,7 +44,7 @@ const NowPlaying: React.FC = () => {
     });
   };
 
-  if (!currentSong) {
+  if (!currentSong || !currentSong.song) {
     return (
       <Card sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <CardContent>
@@ -62,7 +62,7 @@ const NowPlaying: React.FC = () => {
     );
   }
 
-  const progress = playbackState
+  const progress = playbackState && currentSong.song.duration_ms
     ? (playbackState.playback_position_ms / currentSong.song.duration_ms) * 100
     : 0;
 
