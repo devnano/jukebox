@@ -62,8 +62,21 @@ const NowPlaying: React.FC = () => {
     );
   }
 
-  const progress = playbackState && currentSong.song.duration_ms
-    ? (playbackState.playback_position_ms / currentSong.song.duration_ms) * 100
+  // Calculate current position based on playback state
+  const getCurrentPosition = (): number => {
+    if (!playbackState || !playbackState.is_playing || !playbackState.started_at) {
+      return playbackState?.playback_position_ms || 0;
+    }
+    
+    const startedAt = new Date(playbackState.started_at).getTime();
+    const now = Date.now();
+    const elapsedMs = now - startedAt;
+    return playbackState.playback_position_ms + elapsedMs;
+  };
+
+  const currentPositionMs = getCurrentPosition();
+  const progress = currentSong.song.duration_ms
+    ? (currentPositionMs / currentSong.song.duration_ms) * 100
     : 0;
 
   const canVeto = tokenBalance && tokenBalance.current_tokens >= 2;
@@ -108,7 +121,7 @@ const NowPlaying: React.FC = () => {
             <LinearProgress variant="determinate" value={progress} />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
               <Typography variant="caption" color="text.secondary">
-                {formatDuration(playbackState?.playback_position_ms || 0)}
+                {formatDuration(currentPositionMs)}
               </Typography>
               <Typography variant="caption" color="text.secondary">
                 {formatDuration(currentSong.song.duration_ms)}

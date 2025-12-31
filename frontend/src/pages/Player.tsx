@@ -2,7 +2,7 @@
  * Player page - full-screen display for central playback device
  */
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Container,
@@ -31,6 +31,8 @@ const Player: React.FC = () => {
   const { data: queue } = useQueue();
   const { data: playbackState } = usePlaybackState();
   const hasAttemptedStart = useRef(false);
+  const [lastSongId, setLastSongId] = useState<number | null>(null);
+  const positionUpdateInterval = useRef<NodeJS.Timeout | null>(null);
 
   // Auto-start playback if there are songs queued but nothing playing
   // Only attempt once to prevent restarting when loading from other devices
@@ -61,8 +63,56 @@ const Player: React.FC = () => {
     return () => clearTimeout(timer);
   }, [currentSong, queue]); // Re-check when data changes
 
-  const progress = currentSong && playbackState
-    ? (playbackState.playback_position_ms / currentSong.song.duration_ms) * 100
+  // Periodically update playback position to backend
+  useEffect(() => {
+    // Clear existing interval
+    if (positionUpdateInterval.current) {
+      clearInterval(positionUpdateInterval.current);
+      positionUpdateInterval.current = null;
+    }
+
+    // Only track position if something is playing
+    if (!currentSong || !playbackState?.is_playing) {
+      return;
+    }
+
+    // Check if song changed
+    if (lastSongId !== currentSong.id) {
+      setLastSongId(currentSong.id);
+      // Don't update position immediately on song change
+      return;
+    }
+
+    // Update position every 5 seconds
+    positionUpdateInterval.current = setInterval(() => {
+      const position = getCurrentPosition();
+      playbackApi.updatePosition(position).catch((error) => {
+        console.error('Failed to update playback position:', error);
+      });
+    }, 5000);
+
+    return () => {
+      if (positionUpdateInterval.current) {
+        clearInterval(positionUpdateInterval.current);
+      }
+    };
+  }, [currentSong, playbackState, lastSongId]);
+
+  // Calculate current position based on playback state
+  const getCurrentPosition = (): number => {
+    if (!playbackState || !playbackState.is_playing || !playbackState.started_at) {
+      return playbackState?.playback_position_ms || 0;
+    }
+    
+    const startedAt = new Date(playbackState.started_at).getTime();
+    const now = Date.now();
+    const elapsedMs = now - startedAt;
+    return playbackState.playback_position_ms + elapsedMs;
+  };
+
+  const currentPositionMs = getCurrentPosition();
+  const progress = currentSong
+    ? (currentPositionMs / currentSong.song.duration_ms) * 100
     : 0;
 
   return (
@@ -109,9 +159,10 @@ const Player: React.FC = () => {
                     }}
                   >
                     <iframe
+                      key={`${currentSong.id}-${playbackState?.playback_position_ms || 0}`}
                       width="100%"
                       height="100%"
-                      src={`https://www.youtube.com/embed/${currentSong.song.service_id}?autoplay=1&rel=0`}
+                      src={`https://www.youtube.com/embed/${currentSong.song.service_id}?autoplay=1&rel=0&start=${Math.floor((playbackState?.playback_position_ms || 0) / 1000)}`}
                       title={currentSong.song.title}
                       frameBorder="0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -146,7 +197,7 @@ const Player: React.FC = () => {
                   {currentSong.song.artist}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mt: 1 }}>
-                  <Avatar 
+                  <Avatar
                     sx={{ width: 32, height: 32 }}
                   >
                     {currentSong.user_name.charAt(0).toUpperCase()}
@@ -164,7 +215,7 @@ const Player: React.FC = () => {
                   />
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
                     <Typography variant="body2" color="text.secondary">
-                      {formatDuration(playbackState?.playback_position_ms || 0)}
+                      {formatDuration(currentPositionMs)}
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
                       {formatDuration(currentSong.song.duration_ms)}
