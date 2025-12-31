@@ -50,6 +50,7 @@ export const playbackApi = {
     apiClient.post<{ message: string }>('/playback/update_position/', { position_ms }),
   play: () => apiClient.post<{ message: string }>('/playback/play/'),
   pause: () => apiClient.post<{ message: string }>('/playback/pause/'),
+  start: () => apiClient.post<{ message: string; current_song: any }>('/playback/start/'),
 };
 
 // Configuration

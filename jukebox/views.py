@@ -234,6 +234,37 @@ class PlaybackViewSet(viewsets.ViewSet):
 
         return Response({'message': 'Playback paused'}, status=status.HTTP_200_OK)
 
+    @action(detail=False, methods=['post'])
+    def start(self, request):
+        """
+        Start playback if there are songs in the queue and nothing is currently playing.
+        Anyone can call this to initiate playback.
+        """
+        playback_state = PlaybackState.get_solo()
+        
+        # If something is already playing, nothing to do
+        if playback_state.current_song:
+            return Response({
+                'message': 'Already playing',
+                'current_song': QueueItemSerializer(playback_state.current_song).data
+            }, status=status.HTTP_200_OK)
+        
+        # Try to advance to the first queued song
+        QueueService.advance_to_next()
+        
+        # Check if we successfully started playback
+        playback_state.refresh_from_db()
+        if playback_state.current_song:
+            return Response({
+                'message': 'Playback started',
+                'current_song': QueueItemSerializer(playback_state.current_song).data
+            }, status=status.HTTP_200_OK)
+        else:
+            return Response({
+                'message': 'No songs in queue',
+                'current_song': None
+            }, status=status.HTTP_200_OK)
+
 
 class ConfigViewSet(viewsets.ViewSet):
     """

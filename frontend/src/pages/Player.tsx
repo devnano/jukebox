@@ -2,7 +2,7 @@
  * Player page - full-screen display for central playback device
  */
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Box,
   Container,
@@ -24,11 +24,21 @@ import { useCurrentSong, useQueue } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import JoinQRCode from '../components/JoinQRCode';
 import { formatDuration } from '../utils/formatTime';
+import { playbackApi } from '../api/jukeboxApi';
 
 const Player: React.FC = () => {
   const { data: currentSong } = useCurrentSong();
   const { data: queue } = useQueue();
   const { data: playbackState } = usePlaybackState();
+
+  // Auto-start playback if there are songs queued but nothing playing
+  useEffect(() => {
+    if (!currentSong && queue && queue.length > 0) {
+      playbackApi.start().catch((error) => {
+        console.error('Failed to start playback:', error);
+      });
+    }
+  }, [currentSong, queue]);
 
   const progress = currentSong && playbackState
     ? (playbackState.playback_position_ms / currentSong.song.duration_ms) * 100
@@ -64,7 +74,34 @@ const Player: React.FC = () => {
                   sx={{ mb: 3, fontSize: '1rem', px: 2, py: 1 }}
                 />
 
-                {currentSong.song.thumbnail_url && (
+                {/* YouTube Player */}
+                {currentSong.song.service === 'youtube' && currentSong.song.service_id && (
+                  <Box
+                    sx={{
+                      width: '100%',
+                      maxWidth: 800,
+                      aspectRatio: '16/9',
+                      mb: 3,
+                      borderRadius: 2,
+                      overflow: 'hidden',
+                      boxShadow: 3,
+                    }}
+                  >
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src={`https://www.youtube.com/embed/${currentSong.song.service_id}?autoplay=1&rel=0`}
+                      title={currentSong.song.title}
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      style={{ display: 'block' }}
+                    />
+                  </Box>
+                )}
+
+                {/* Spotify Player or Thumbnail fallback */}
+                {currentSong.song.service === 'spotify' && currentSong.song.thumbnail_url && (
                   <Box
                     component="img"
                     src={currentSong.song.thumbnail_url}

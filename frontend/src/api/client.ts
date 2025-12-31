@@ -33,7 +33,7 @@ apiClient.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Token ${token}`;
     }
-    
+
     // Add CSRF token for non-GET requests
     if (config.method && ['post', 'put', 'patch', 'delete'].includes(config.method.toLowerCase())) {
       const csrfToken = getCookie('csrftoken');
@@ -41,7 +41,7 @@ apiClient.interceptors.request.use(
         config.headers['X-CSRFToken'] = csrfToken;
       }
     }
-    
+
     return config;
   },
   (error) => {
