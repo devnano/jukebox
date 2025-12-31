@@ -1,0 +1,159 @@
+/**
+ * Now Playing component - shows currently playing song
+ */
+
+import React, { useState } from 'react';
+import {
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  Box,
+  LinearProgress,
+  Chip,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogContentText,
+  DialogActions,
+} from '@mui/material';
+import {
+  SkipNext as SkipIcon,
+  PlayArrow as PlayIcon,
+  MusicNote as MusicIcon,
+} from '@mui/icons-material';
+import { useCurrentSong } from '../hooks/useQueue';
+import { useVetoSong } from '../hooks/useQueue';
+import { usePlaybackState } from '../hooks/usePlayback';
+import { useTokenBalance } from '../hooks/useTokens';
+import { formatDuration } from '../utils/formatTime';
+
+const NowPlaying: React.FC = () => {
+  const { data: currentSong } = useCurrentSong();
+  const { data: playbackState } = usePlaybackState();
+  const { data: tokenBalance } = useTokenBalance();
+  const vetoMutation = useVetoSong();
+  const [vetoDialogOpen, setVetoDialogOpen] = useState(false);
+
+  const handleVeto = () => {
+    vetoMutation.mutate(undefined, {
+      onSuccess: () => {
+        setVetoDialogOpen(false);
+      },
+    });
+  };
+
+  if (!currentSong) {
+    return (
+      <Card sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <CardContent>
+          <Box sx={{ textAlign: 'center', py: 4 }}>
+            <MusicIcon sx={{ fontSize: 60, color: 'text.disabled', mb: 2 }} />
+            <Typography variant="h6" color="text.secondary">
+              No song playing
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Add a song to the queue to get started!
+            </Typography>
+          </Box>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const progress = playbackState
+    ? (playbackState.playback_position_ms / currentSong.song.duration_ms) * 100
+    : 0;
+
+  const canVeto = tokenBalance && tokenBalance.current_tokens >= 2;
+
+  return (
+    <>
+      <Card sx={{ height: '100%' }}>
+        <CardMedia
+          component="img"
+          height="300"
+          image={currentSong.song.thumbnail_url || '/placeholder-album.png'}
+          alt={currentSong.song.title}
+          sx={{ objectFit: 'cover' }}
+        />
+        <CardContent>
+          <Box sx={{ mb: 2 }}>
+            <Chip
+              icon={<PlayIcon />}
+              label="Now Playing"
+              color="primary"
+              size="small"
+              sx={{ mb: 1 }}
+            />
+            <Chip
+              label={currentSong.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
+              size="small"
+              sx={{ ml: 1, mb: 1 }}
+            />
+          </Box>
+
+          <Typography variant="h5" component="h2" gutterBottom>
+            {currentSong.song.title}
+          </Typography>
+          <Typography variant="body1" color="text.secondary" gutterBottom>
+            {currentSong.song.artist}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            Added by {currentSong.user_name}
+          </Typography>
+
+          <Box sx={{ mt: 2, mb: 1 }}>
+            <LinearProgress variant="determinate" value={progress} />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 0.5 }}>
+              <Typography variant="caption" color="text.secondary">
+                {formatDuration(playbackState?.playback_position_ms || 0)}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {formatDuration(currentSong.song.duration_ms)}
+              </Typography>
+            </Box>
+          </Box>
+
+          <Button
+            variant="outlined"
+            color="error"
+            startIcon={<SkipIcon />}
+            fullWidth
+            sx={{ mt: 2 }}
+            disabled={!canVeto || vetoMutation.isPending}
+            onClick={() => setVetoDialogOpen(true)}
+          >
+            Veto (2 Tokens)
+          </Button>
+          
+          {!canVeto && (
+            <Typography variant="caption" color="error" sx={{ display: 'block', mt: 1, textAlign: 'center' }}>
+              Need 2 tokens to veto
+            </Typography>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={vetoDialogOpen} onClose={() => setVetoDialogOpen(false)}>
+        <DialogTitle>Veto This Song?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to skip "{currentSong.song.title}"? This will cost you 2 tokens
+            and immediately skip to the next song.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setVetoDialogOpen(false)}>Cancel</Button>
+          <Button onClick={handleVeto} color="error" variant="contained" disabled={vetoMutation.isPending}>
+            {vetoMutation.isPending ? 'Vetoing...' : 'Veto Song'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+};
+
+export default NowPlaying;
+

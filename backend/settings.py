@@ -31,12 +31,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sites',  # Required for allauth
-    
+
     # Third-party apps
     'rest_framework',
     'rest_framework.authtoken',
     'corsheaders',
-    
+
     # Authentication
     'allauth',
     'allauth.account',
@@ -44,7 +44,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'dj_rest_auth',
     'dj_rest_auth.registration',
-    
+
     # Local apps
     'jukebox',
 ]
