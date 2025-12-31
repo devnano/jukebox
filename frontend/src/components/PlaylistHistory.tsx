@@ -114,7 +114,7 @@ const PlaylistHistory: React.FC = () => {
                   </Typography>
                   <br />
                   <Typography variant="caption" color="text.secondary" component="span">
-                    Metido por {item.user_name} • {formatDuration(item.song.duration_ms)}
+                    Elegido por {item.user_name} • {formatDuration(item.song.duration_ms)}
                   </Typography>
                   {item.status === 'skipped' && item.skipped_by_name && (
                     <>

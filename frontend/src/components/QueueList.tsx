@@ -179,7 +179,7 @@ const QueueList: React.FC = () => {
                     {item.song.artist} • {formatDuration(item.song.duration_ms)}
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
-                    Metido por {item.user_name}
+                    Elegido por {item.user_name}
                   </Typography>
                   {item.status === 'skipped' && item.skipped_by_name && (
                     <>

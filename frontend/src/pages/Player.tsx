@@ -197,13 +197,13 @@ const Player: React.FC = () => {
                   {currentSong.song.artist}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mt: 1 }}>
-                  <Avatar
+                  <Avatar 
                     sx={{ width: 32, height: 32 }}
                   >
                     {currentSong.user_name.charAt(0).toUpperCase()}
                   </Avatar>
                   <Typography variant="h6" color="primary">
-                    Metido por {currentSong.user_name}
+                    Elegido por {currentSong.user_name}
                   </Typography>
                 </Box>
 
