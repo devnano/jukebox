@@ -18,8 +18,10 @@ import {
 import {
   MusicNote as MusicIcon,
   People as PeopleIcon,
+  CheckCircle as PlayedIcon,
+  SkipNext as SkippedIcon,
 } from '@mui/icons-material';
-import { useCurrentSong, useQueue } from '../hooks/useQueue';
+import { useCurrentSong, useQueue, useHistory } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import JoinQRCode from '../components/JoinQRCode';
 import { playbackApi, queueApi } from '../api/jukeboxApi';
@@ -37,6 +39,7 @@ const Player: React.FC = () => {
   const queryClient = useQueryClient();
   const { data: currentSong } = useCurrentSong();
   const { data: queue } = useQueue();
+  const { data: history } = useHistory();
   const { data: playbackState } = usePlaybackState();
   const hasAttemptedStart = useRef(false);
   const youtubePlayerRef = useRef<any>(null);
@@ -89,6 +92,7 @@ const Player: React.FC = () => {
             queryClient.invalidateQueries({ queryKey: ['currentSong'] });
             queryClient.invalidateQueries({ queryKey: ['queue'] });
             queryClient.invalidateQueries({ queryKey: ['playbackState'] });
+            queryClient.invalidateQueries({ queryKey: ['history'] });
           })
           .catch((error) => {
             console.error('Failed to advance to next song:', error);
@@ -297,7 +301,7 @@ const Player: React.FC = () => {
               </Paper>
 
               {/* Upcoming Queue */}
-              <Paper sx={{ p: 2, maxHeight: '70vh', overflow: 'auto' }}>
+              <Paper sx={{ p: 2, maxHeight: '40vh', overflow: 'auto' }}>
                 <Typography variant="h6" gutterBottom>
                   Próximos
                 </Typography>
@@ -327,6 +331,52 @@ const Player: React.FC = () => {
                 ) : (
                   <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
                     La lista está vacía
+                  </Typography>
+                )}
+              </Paper>
+
+              {/* History */}
+              <Paper sx={{ p: 2, maxHeight: '40vh', overflow: 'auto' }}>
+                <Typography variant="h6" gutterBottom>
+                  Historial
+                </Typography>
+                {history && history.length > 0 ? (
+                  <List dense>
+                    {history.map((item) => (
+                      <ListItem key={item.id} sx={{ px: 0, alignItems: 'flex-start' }}>
+                        <Avatar
+                          src={item.song.thumbnail_url || undefined}
+                          variant="rounded"
+                          sx={{ mr: 1, width: 40, height: 40, flexShrink: 0 }}
+                        >
+                          <MusicIcon />
+                        </Avatar>
+                        <ListItemText
+                          primary={item.song.title}
+                          secondary={
+                            <>
+                              <Typography component="span" variant="body2" color="text.secondary">
+                                {item.song.artist} • {item.user_name}
+                              </Typography>
+                              <br />
+                              <Chip
+                                icon={item.status === 'skipped' ? <SkippedIcon /> : <PlayedIcon />}
+                                label={item.status === 'skipped' ? 'Salteado' : 'Sonó'}
+                                size="small"
+                                color={item.status === 'skipped' ? 'warning' : 'success'}
+                                sx={{ mt: 0.5, height: 20, fontSize: '0.7rem' }}
+                              />
+                            </>
+                          }
+                          primaryTypographyProps={{ noWrap: true }}
+                          secondaryTypographyProps={{ component: 'div' }}
+                        />
+                      </ListItem>
+                    ))}
+                  </List>
+                ) : (
+                  <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
+                    No hay historial todavía
                   </Typography>
                 )}
               </Paper>
