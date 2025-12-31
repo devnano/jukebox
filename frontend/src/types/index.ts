@@ -19,7 +19,7 @@ export interface TokenPool {
 
 export interface Song {
   id: number;
-  service: 'spotify' | 'youtube';
+  service: 'youtube';
   service_id: string;
   title: string;
   artist: string;
@@ -60,7 +60,7 @@ export interface AppConfig {
 }
 
 export interface MusicSearchResult {
-  service: 'spotify' | 'youtube';
+  service: 'youtube';
   service_id: string;
   title: string;
   artist: string;
@@ -70,7 +70,7 @@ export interface MusicSearchResult {
 }
 
 export interface AddToQueueRequest {
-  service: 'spotify' | 'youtube';
+  service: 'youtube';
   service_id: string;
   title: string;
   artist: string;
@@ -80,7 +80,6 @@ export interface AddToQueueRequest {
 
 export interface HealthCheck {
   status: string;
-  spotify_available: boolean;
   youtube_available: boolean;
 }
 

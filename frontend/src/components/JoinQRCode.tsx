@@ -23,7 +23,7 @@ const JoinQRCode: React.FC<JoinQRCodeProps> = ({ size = 200 }) => {
       }}
     >
       <Typography variant="h6" gutterBottom>
-        Scan to Join
+        Escaneá para Unirte
       </Typography>
       <Box sx={{ display: 'flex', justifyContent: 'center', my: 2 }}>
         <QRCodeSVG
@@ -34,7 +34,7 @@ const JoinQRCode: React.FC<JoinQRCodeProps> = ({ size = 200 }) => {
         />
       </Box>
       <Typography variant="body2" color="text.secondary">
-        Scan with your phone to add songs
+        Escaneá con tu celu para agregar temas
       </Typography>
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
         {appUrl}

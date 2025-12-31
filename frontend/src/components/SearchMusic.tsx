@@ -6,8 +6,6 @@ import React, { useState } from 'react';
 import {
   Box,
   TextField,
-  Tabs,
-  Tab,
   List,
   ListItem,
   ListItemAvatar,
@@ -34,14 +32,13 @@ import { formatDuration } from '../utils/formatTime';
 
 const SearchMusic: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [service, setService] = useState<'all' | 'spotify' | 'youtube'>('all');
   const [results, setResults] = useState<MusicSearchResult[]>([]);
   const addToQueueMutation = useAddToQueue();
   const { data: tokenBalance } = useTokenBalance();
 
   const searchMutation = useMutation({
     mutationFn: async (query: string) => {
-      const response = await musicApi.search(query, service);
+      const response = await musicApi.search(query);
       return response.data;
     },
     onSuccess: (data) => {
@@ -72,17 +69,6 @@ const SearchMusic: React.FC = () => {
   return (
     <Box>
       <Paper sx={{ p: 2, mb: 2 }}>
-        <Tabs
-          value={service}
-          onChange={(_, newValue) => setService(newValue)}
-          sx={{ mb: 2 }}
-          variant="fullWidth"
-        >
-          <Tab label="Todo" value="all" />
-          <Tab label="Spotify" value="spotify" />
-          <Tab label="YouTube" value="youtube" />
-        </Tabs>
-
         <Box component="form" onSubmit={handleSearch} sx={{ display: 'flex', gap: 1 }}>
           <TextField
             fullWidth
@@ -162,16 +148,9 @@ const SearchMusic: React.FC = () => {
               </ListItemAvatar>
               <ListItemText
                 primary={
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', pr: 15 }}>
-                    <Typography variant="subtitle1" noWrap>
-                      {song.title}
-                    </Typography>
-                    <Chip
-                      label={song.service === 'spotify' ? 'Spotify' : 'YouTube'}
-                      size="small"
-                      variant="outlined"
-                    />
-                  </Box>
+                  <Typography variant="subtitle1" noWrap sx={{ pr: 15 }}>
+                    {song.title}
+                  </Typography>
                 }
                 secondary={
                   <>

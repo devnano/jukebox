@@ -100,11 +100,6 @@ const NowPlaying: React.FC = () => {
               size="small"
               sx={{ mb: 1 }}
             />
-            <Chip
-              label={currentSong.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
-              size="small"
-              sx={{ ml: 1, mb: 1 }}
-            />
           </Box>
 
           <Typography variant="h5" component="h2" gutterBottom>

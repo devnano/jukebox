@@ -220,24 +220,6 @@ const Player: React.FC = () => {
                   </Box>
                 )}
 
-                {/* Spotify Player or Thumbnail fallback */}
-                {currentSong.song.service === 'spotify' && currentSong.song.thumbnail_url && (
-                  <Box
-                    component="img"
-                    src={currentSong.song.thumbnail_url}
-                    alt={currentSong.song.title}
-                    sx={{
-                      width: '100%',
-                      maxWidth: 700,
-                      maxHeight: 700,
-                      objectFit: 'cover',
-                      borderRadius: 2,
-                      mb: 3,
-                      boxShadow: 3,
-                    }}
-                  />
-                )}
-
                 <Typography variant="h3" component="h1" gutterBottom textAlign="center">
                   {currentSong.song.title}
                 </Typography>
@@ -254,11 +236,6 @@ const Player: React.FC = () => {
                     Elegido por {currentSong.user_name}
                   </Typography>
                 </Box>
-
-                <Chip
-                  label={currentSong.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
-                  sx={{ mt: 3 }}
-                />
               </Paper>
             ) : (
               <Paper

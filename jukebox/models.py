@@ -136,15 +136,14 @@ class TokenPool(models.Model):
 
 class Song(models.Model):
     """
-    Represents a song from either Spotify or YouTube.
+    Represents a song from YouTube.
     """
     SERVICE_CHOICES = [
-        ('spotify', 'Spotify'),
         ('youtube', 'YouTube'),
     ]
 
-    service = models.CharField(max_length=10, choices=SERVICE_CHOICES)
-    service_id = models.CharField(max_length=255)  # Spotify URI or YouTube video ID
+    service = models.CharField(max_length=10, choices=SERVICE_CHOICES, default='youtube')
+    service_id = models.CharField(max_length=255)  # YouTube video ID
     title = models.CharField(max_length=500)
     artist = models.CharField(max_length=500, blank=True)
     duration_ms = models.IntegerField()  # Duration in milliseconds
@@ -275,11 +274,6 @@ class AppConfig(models.Model):
     Singleton model for application configuration.
     Only one instance should exist.
     """
-    # Spotify configuration
-    spotify_client_id = models.CharField(max_length=255, blank=True)
-    spotify_client_secret = models.CharField(max_length=255, blank=True)
-    spotify_refresh_token = models.CharField(max_length=255, blank=True)
-
     # YouTube configuration
     youtube_api_key = models.CharField(max_length=255, blank=True)
 

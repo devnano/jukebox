@@ -13,7 +13,6 @@ from .serializers import (
     QueueItemSerializer, PlaybackStateSerializer, AppConfigSerializer,
     AddToQueueSerializer, MusicSearchResultSerializer
 )
-from .services.spotify import get_spotify_service
 from .services.youtube import get_youtube_service
 from .services.tokens import TokenService
 from .services.queue import QueueService
@@ -61,14 +60,12 @@ class MusicSearchViewSet(viewsets.ViewSet):
 
     def list(self, request):
         """
-        Search for music.
+        Search for music on YouTube.
         Query params:
             q: search query
-            service: 'spotify', 'youtube', or 'all' (default)
-            limit: max results per service (default: 20)
+            limit: max results (default: 20)
         """
         query = request.query_params.get('q', '').strip()
-        service = request.query_params.get('service', 'all').lower()
         limit = int(request.query_params.get('limit', 20))
 
         if not query:
@@ -76,25 +73,16 @@ class MusicSearchViewSet(viewsets.ViewSet):
 
         results = []
 
-        # Search Spotify
-        if service in ['spotify', 'all']:
-            spotify_service = get_spotify_service()
-            if spotify_service.is_available():
-                try:
-                    spotify_results = spotify_service.search(query, limit=limit)
-                    results.extend(spotify_results)
-                except Exception as e:
-                    logger.error(f"Spotify search error: {e}")
-
-        # Search YouTube
-        if service in ['youtube', 'all']:
-            youtube_service = get_youtube_service()
-            if youtube_service.is_available():
-                try:
-                    youtube_results = youtube_service.search(query, limit=limit)
-                    results.extend(youtube_results)
-                except Exception as e:
-                    logger.error(f"YouTube search error: {e}")
+        # Search YouTube only
+        youtube_service = get_youtube_service()
+        if youtube_service.is_available():
+            try:
+                youtube_results = youtube_service.search(query, limit=limit)
+                results.extend(youtube_results)
+            except Exception as e:
+                logger.error(f"YouTube search error: {e}")
+        else:
+            return Response({'error': 'YouTube service not available'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
         serializer = MusicSearchResultSerializer(results, many=True)
         return Response(serializer.data)

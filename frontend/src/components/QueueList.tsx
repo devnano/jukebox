@@ -155,11 +155,6 @@ const QueueList: React.FC = () => {
               primary={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                   <Typography variant="subtitle1">{item.song.title}</Typography>
-                  <Chip
-                    label={item.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
-                    size="small"
-                    variant="outlined"
-                  />
                 </Box>
               }
               secondary={

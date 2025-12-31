@@ -27,9 +27,9 @@ export const tokensApi = {
 
 // Music Search
 export const musicApi = {
-  search: (query: string, service: 'spotify' | 'youtube' | 'all' = 'all', limit = 20) =>
+  search: (query: string, limit = 20) =>
     apiClient.get<MusicSearchResult[]>('/music/search/', {
-      params: { q: query, service, limit },
+      params: { q: query, limit },
     }),
 };
 

@@ -100,11 +100,6 @@ const PlaylistHistory: React.FC = () => {
                       size="small"
                     />
                   )}
-                  <Chip
-                    label={item.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
-                    size="small"
-                    variant="outlined"
-                  />
                 </Box>
               }
               secondary={
