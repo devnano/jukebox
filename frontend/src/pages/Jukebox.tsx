@@ -102,7 +102,7 @@ const Jukebox: React.FC = () => {
               {/* Queue List */}
               <Paper sx={{ p: 2 }}>
                 <Typography variant="h6" gutterBottom>
-                  Cola
+                  Lista de Temas
                 </Typography>
                 <QueueList />
               </Paper>

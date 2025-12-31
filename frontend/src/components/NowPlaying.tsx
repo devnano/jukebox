@@ -54,7 +54,7 @@ const NowPlaying: React.FC = () => {
               Nada sonando
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Metele un tema a la cola y arrancamos!
+              Metele un tema a la lista y arrancamos!
             </Typography>
           </Box>
         </CardContent>

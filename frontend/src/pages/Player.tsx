@@ -263,7 +263,7 @@ const Player: React.FC = () => {
                 <PeopleIcon sx={{ fontSize: 40, color: 'primary.main', mb: 1 }} />
                 <Typography variant="h4">{queue?.length || 0}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Temas en cola
+                  Temas en lista
                 </Typography>
               </Paper>
 
@@ -302,7 +302,7 @@ const Player: React.FC = () => {
                   </List>
                 ) : (
                   <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 2 }}>
-                    La cola está vacía
+                    La lista está vacía
                   </Typography>
                 )}
               </Paper>

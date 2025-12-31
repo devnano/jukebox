@@ -83,10 +83,10 @@ const QueueList: React.FC = () => {
       <Paper sx={{ p: 3, textAlign: 'center' }}>
         <MusicIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
         <Typography variant="h6" color="text.secondary">
-          La cola está vacía
+          La lista está vacía
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Buscá temas y mandalos a la cola
+          Buscá temas y mandalos a la lista
         </Typography>
       </Paper>
     );
@@ -197,10 +197,10 @@ const QueueList: React.FC = () => {
       </List>
 
       <Dialog open={removeDialogOpen} onClose={() => setRemoveDialogOpen(false)}>
-        <DialogTitle>Sacar de la cola?</DialogTitle>
+        <DialogTitle>Sacar de la lista?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Querés sacar "{selectedItem?.song.title}" de la cola? Te devolvemos la ficha.
+            Querés sacar "{selectedItem?.song.title}" de la lista? Te devolvemos la ficha.
           </DialogContentText>
         </DialogContent>
         <DialogActions>

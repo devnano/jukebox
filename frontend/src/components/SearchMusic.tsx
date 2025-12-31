@@ -106,7 +106,7 @@ const SearchMusic: React.FC = () => {
 
       {!canAddToQueue && (
         <Alert severity="warning" sx={{ mb: 2 }}>
-          Necesitás al menos 1 ficha para meter temas a la cola
+          Necesitás al menos 1 ficha para meter temas a la lista
         </Alert>
       )}
 
@@ -118,7 +118,7 @@ const SearchMusic: React.FC = () => {
 
       {addToQueueMutation.isSuccess && (
         <Alert severity="success" sx={{ mb: 2 }} onClose={() => addToQueueMutation.reset()}>
-          Tema agregado a la cola!
+          Tema agregado a la lista!
         </Alert>
       )}
 

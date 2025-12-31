@@ -175,18 +175,18 @@ class QueueViewSet(viewsets.ViewSet):
 
         # Check if user is admin (free veto)
         is_admin = request.user.is_admin_user
-        
+
         if not is_admin:
             # Check if user has enough tokens (2 for veto)
             config = AppConfig.get_solo()
             veto_cost = config.veto_cost
-            
+
             if not TokenService.can_afford(request.user, veto_cost):
                 return Response(
                     {'error': f'Insufficient tokens. Need {veto_cost} tokens to veto.'},
                     status=status.HTTP_400_BAD_REQUEST
                 )
-            
+
             # Spend tokens
             if not TokenService.spend_tokens(request.user, veto_cost):
                 return Response({'error': 'Failed to spend tokens'}, status=status.HTTP_400_BAD_REQUEST)
