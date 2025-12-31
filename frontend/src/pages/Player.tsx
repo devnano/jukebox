@@ -181,7 +181,7 @@ const Player: React.FC = () => {
       <Container maxWidth="xl">
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
           {/* Main Display - Left Side */}
-          <Box sx={{ width: { xs: '100%', md: '67%' } }}>
+          <Box sx={{ width: { xs: '100%', md: '70%' } }}>
             {currentSong ? (
               <Paper
                 elevation={4}
@@ -205,7 +205,6 @@ const Player: React.FC = () => {
                   <Box
                     sx={{
                       width: '100%',
-                      maxWidth: 800,
                       aspectRatio: '16/9',
                       mb: 3,
                       borderRadius: 2,
@@ -229,8 +228,8 @@ const Player: React.FC = () => {
                     alt={currentSong.song.title}
                     sx={{
                       width: '100%',
-                      maxWidth: 500,
-                      maxHeight: 500,
+                      maxWidth: 700,
+                      maxHeight: 700,
                       objectFit: 'cover',
                       borderRadius: 2,
                       mb: 3,
@@ -286,7 +285,7 @@ const Player: React.FC = () => {
           </Box>
 
           {/* Queue Preview and QR Code - Right Side */}
-          <Box sx={{ width: { xs: '100%', md: '33%' } }}>
+          <Box sx={{ width: { xs: '100%', md: '30%' } }}>
             <Stack spacing={3}>
               {/* QR Code */}
               <JoinQRCode size={250} />
