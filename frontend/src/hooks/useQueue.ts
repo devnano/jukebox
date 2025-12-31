@@ -84,7 +84,20 @@ export const useVetoSong = () => {
       queryClient.invalidateQueries({ queryKey: ['currentSong'] });
       queryClient.invalidateQueries({ queryKey: ['playbackState'] });
       queryClient.invalidateQueries({ queryKey: ['tokenBalance'] });
+      queryClient.invalidateQueries({ queryKey: ['history'] });
     },
+  });
+};
+
+export const useHistory = () => {
+  return useQuery<QueueItem[]>({
+    queryKey: ['history'],
+    queryFn: async () => {
+      const response = await queueApi.getHistory();
+      return response.data;
+    },
+    refetchInterval: 10000, // Poll every 10 seconds (less frequent than queue)
+    staleTime: 5000,
   });
 };
 

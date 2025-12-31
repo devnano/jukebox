@@ -165,6 +165,22 @@ class QueueViewSet(viewsets.ViewSet):
         else:
             return Response({'error': message}, status=status.HTTP_400_BAD_REQUEST)
 
+    @action(detail=False, methods=['get'])
+    def history(self, request):
+        """
+        Get playlist history (completed and vetoed songs).
+        Returns songs in reverse chronological order (most recent first).
+        """
+        # Get completed and skipped songs, ordered by most recent first
+        history_items = QueueItem.objects.filter(
+            status__in=['played', 'skipped']
+        ).select_related(
+            'song', 'user', 'skipped_by'
+        ).order_by('-updated_at')[:50]  # Limit to last 50 songs
+        
+        serializer = QueueItemSerializer(history_items, many=True, context={'request': request})
+        return Response(serializer.data)
+
     @action(detail=False, methods=['post'])
     def advance(self, request):
         """Advance to the next song (automatic/system use)."""

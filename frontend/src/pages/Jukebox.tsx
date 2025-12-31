@@ -25,6 +25,7 @@ import TokenDisplay from '../components/TokenDisplay';
 import NowPlaying from '../components/NowPlaying';
 import QueueList from '../components/QueueList';
 import SearchMusic from '../components/SearchMusic';
+import PlaylistHistory from '../components/PlaylistHistory';
 
 const Jukebox: React.FC = () => {
   const { data: user } = useCurrentUser();
@@ -113,6 +114,11 @@ const Jukebox: React.FC = () => {
                 </Typography>
                 <SearchMusic />
               </Paper>
+
+              {/* Playlist History */}
+              <Box sx={{ height: '500px' }}>
+                <PlaylistHistory />
+              </Box>
             </Stack>
           </Box>
         </Stack>
