@@ -177,7 +177,7 @@ class QueueViewSet(viewsets.ViewSet):
         ).select_related(
             'song', 'user', 'skipped_by'
         ).order_by('-updated_at')[:50]  # Limit to last 50 songs
-        
+
         serializer = QueueItemSerializer(history_items, many=True, context={'request': request})
         return Response(serializer.data)
 

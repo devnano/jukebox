@@ -145,9 +145,16 @@ const Player: React.FC = () => {
                 <Typography variant="h5" color="text.secondary" gutterBottom textAlign="center">
                   {currentSong.song.artist}
                 </Typography>
-                <Typography variant="body1" color="text.secondary" gutterBottom>
-                  Added by {currentSong.user_name}
-                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1, mt: 1 }}>
+                  <Avatar 
+                    sx={{ width: 32, height: 32 }}
+                  >
+                    {currentSong.user_name.charAt(0).toUpperCase()}
+                  </Avatar>
+                  <Typography variant="h6" color="primary">
+                    Queued by {currentSong.user_name}
+                  </Typography>
+                </Box>
 
                 <Box sx={{ width: '100%', maxWidth: 600, mt: 3 }}>
                   <LinearProgress
@@ -230,7 +237,7 @@ const Player: React.FC = () => {
                         </Avatar>
                         <ListItemText
                           primary={item.song.title}
-                          secondary={item.song.artist}
+                          secondary={`${item.song.artist} • by ${item.user_name}`}
                           primaryTypographyProps={{ noWrap: true }}
                           secondaryTypographyProps={{ noWrap: true }}
                         />
