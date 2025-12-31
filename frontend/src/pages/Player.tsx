@@ -13,7 +13,6 @@ import {
   ListItemText,
   Avatar,
   Chip,
-  LinearProgress,
   Stack,
 } from '@mui/material';
 import {
@@ -25,7 +24,6 @@ import {
 import { useCurrentSong, useQueue, useHistory } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import JoinQRCode from '../components/JoinQRCode';
-import { formatDuration } from '../utils/formatTime';
 import { playbackApi, queueApi } from '../api/jukeboxApi';
 
 // Declare YouTube API types
@@ -42,8 +40,6 @@ const Player: React.FC = () => {
   const { data: history } = useHistory();
   const { data: playbackState } = usePlaybackState();
   const hasAttemptedStart = useRef(false);
-  const [lastSongId, setLastSongId] = useState<number | null>(null);
-  const positionUpdateInterval = useRef<NodeJS.Timeout | null>(null);
   const youtubePlayerRef = useRef<any>(null);
   const [isYouTubeAPIReady, setIsYouTubeAPIReady] = useState(false);
 
@@ -162,72 +158,6 @@ const Player: React.FC = () => {
     return () => clearTimeout(timer);
   }, [currentSong, queue]); // Re-check when data changes
 
-  // Periodically update playback position to backend (only for non-YouTube songs)
-  useEffect(() => {
-    // Clear existing interval
-    if (positionUpdateInterval.current) {
-      clearInterval(positionUpdateInterval.current);
-      positionUpdateInterval.current = null;
-    }
-
-    // Only track position if something is playing
-    if (!currentSong || !playbackState?.is_playing) {
-      return;
-    }
-
-    // Don't track position for YouTube videos - YouTube Player API handles this
-    if (currentSong.song.service === 'youtube') {
-      return;
-    }
-
-    // Check if song changed
-    if (lastSongId !== currentSong.id) {
-      setLastSongId(currentSong.id);
-      // Don't update position immediately on song change
-      return;
-    }
-
-    // Update position every 5 seconds (only for Spotify)
-    positionUpdateInterval.current = setInterval(() => {
-      const position = getCurrentPosition();
-      playbackApi.updatePosition(position).catch((error) => {
-        console.error('Failed to update playback position:', error);
-      });
-    }, 5000);
-
-    return () => {
-      if (positionUpdateInterval.current) {
-        clearInterval(positionUpdateInterval.current);
-      }
-    };
-  }, [currentSong, playbackState, lastSongId]);
-
-  // Calculate current position based on playback state
-  const getCurrentPosition = (): number => {
-    if (!playbackState || !playbackState.is_playing || !playbackState.started_at) {
-      return playbackState?.playback_position_ms || 0;
-    }
-
-    // For YouTube videos, don't calculate accumulated time - YouTube handles playback
-    if (currentSong?.song.service === 'youtube') {
-      const startedAt = new Date(playbackState.started_at).getTime();
-      const now = Date.now();
-      const elapsedMs = now - startedAt;
-      return elapsedMs;
-    }
-
-    // For other services (like Spotify), calculate from saved position
-    const startedAt = new Date(playbackState.started_at).getTime();
-    const now = Date.now();
-    const elapsedMs = now - startedAt;
-    return playbackState.playback_position_ms + elapsedMs;
-  };
-
-  const currentPositionMs = getCurrentPosition();
-  const progress = currentSong
-    ? (currentPositionMs / currentSong.song.duration_ms) * 100
-    : 0;
-
   return (
     <Box
       sx={{
@@ -313,25 +243,9 @@ const Player: React.FC = () => {
                   </Typography>
                 </Box>
 
-                <Box sx={{ width: '100%', maxWidth: 600, mt: 3 }}>
-                  <LinearProgress
-                    variant="determinate"
-                    value={progress}
-                    sx={{ height: 10, borderRadius: 1 }}
-                  />
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatDuration(currentPositionMs)}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {formatDuration(currentSong.song.duration_ms)}
-                    </Typography>
-                  </Box>
-                </Box>
-
                 <Chip
                   label={currentSong.song.service === 'spotify' ? 'Spotify' : 'YouTube'}
-                  sx={{ mt: 2 }}
+                  sx={{ mt: 3 }}
                 />
               </Paper>
             ) : (
