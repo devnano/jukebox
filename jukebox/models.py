@@ -282,6 +282,7 @@ class AppConfig(models.Model):
     token_refill_minutes = models.IntegerField(default=settings.DEFAULT_TOKEN_REFILL_MINUTES)
     queue_cost = models.IntegerField(default=settings.DEFAULT_QUEUE_COST)
     veto_cost = models.IntegerField(default=settings.DEFAULT_VETO_COST)
+    max_songs_per_user_in_queue = models.IntegerField(default=settings.DEFAULT_MAX_SONGS_PER_USER_IN_QUEUE)
 
     # Admin users (in addition to superusers/staff)
     admin_users = models.ManyToManyField(

@@ -15,12 +15,16 @@ import {
   Menu,
   MenuItem,
   Stack,
+  Tooltip,
 } from '@mui/material';
 import {
   Logout as LogoutIcon,
   AccountCircle as AccountIcon,
+  Fullscreen as FullscreenIcon,
+  FullscreenExit as FullscreenExitIcon,
 } from '@mui/icons-material';
 import { useCurrentUser, useLogout } from '../hooks/useAuth';
+import { useFullscreen } from '../hooks/useFullscreen';
 import TokenDisplay from '../components/TokenDisplay';
 import NowPlaying from '../components/NowPlaying';
 import QueueList from '../components/QueueList';
@@ -30,6 +34,7 @@ import PlaylistHistory from '../components/PlaylistHistory';
 const Jukebox: React.FC = () => {
   const { data: user } = useCurrentUser();
   const logoutMutation = useLogout();
+  const { isFullscreen, toggleFullscreen } = useFullscreen();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -55,6 +60,15 @@ const Jukebox: React.FC = () => {
           <Box sx={{ mr: 2 }}>
             <TokenDisplay />
           </Box>
+
+          <Tooltip title={isFullscreen ? "Salir de pantalla completa (F11 o F)" : "Pantalla completa (F11 o F)"}>
+            <IconButton
+              color="inherit"
+              onClick={toggleFullscreen}
+            >
+              {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+            </IconButton>
+          </Tooltip>
 
           <IconButton
             size="large"

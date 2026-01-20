@@ -110,7 +110,7 @@ class AppConfigSerializer(serializers.ModelSerializer):
         model = AppConfig
         fields = [
             'max_tokens_per_user', 'token_refill_minutes',
-            'queue_cost', 'veto_cost', 'updated_at'
+            'queue_cost', 'veto_cost', 'max_songs_per_user_in_queue', 'updated_at'
         ]
         read_only_fields = ['updated_at']
 

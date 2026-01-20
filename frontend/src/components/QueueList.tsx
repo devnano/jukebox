@@ -28,6 +28,7 @@ import {
 } from '@mui/icons-material';
 import { useQueue, useRemoveFromQueue, useVetoQueuedSong } from '../hooks/useQueue';
 import { useTokenBalance } from '../hooks/useTokens';
+import { useAppConfig } from '../hooks/useConfig';
 import { formatDuration } from '../utils/formatTime';
 import { QueueItem } from '../types';
 
@@ -36,6 +37,7 @@ const QueueList: React.FC = () => {
   const removeMutation = useRemoveFromQueue();
   const vetoMutation = useVetoQueuedSong();
   const { data: tokenBalance } = useTokenBalance();
+  const { data: appConfig } = useAppConfig();
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
   const [vetoDialogOpen, setVetoDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<QueueItem | null>(null);
@@ -72,7 +74,8 @@ const QueueList: React.FC = () => {
     }
   };
 
-  const canVeto = tokenBalance && tokenBalance.current_tokens >= 2;
+  const vetoCost = appConfig?.veto_cost || 1;
+  const canVeto = tokenBalance && tokenBalance.current_tokens >= vetoCost;
 
   if (isLoading) {
     return <Typography>Cargando...</Typography>;
@@ -106,7 +109,7 @@ const QueueList: React.FC = () => {
                   onClick={() => handleVetoClick(item)}
                   disabled={!canVeto || vetoMutation.isPending}
                   color="error"
-                  title="Saltear (2 Fichas)"
+                  title={`Saltear (${vetoCost} ${vetoCost === 1 ? 'Ficha' : 'Fichas'})`}
                 >
                   <VetoIcon />
                 </IconButton>
@@ -191,14 +194,14 @@ const QueueList: React.FC = () => {
         <DialogTitle>Saltear este tema?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Seguro querés saltear "{selectedItem?.song.title}"? Te va a costar 2 fichas
+            Seguro querés saltear "{selectedItem?.song.title}"? Te va a costar {vetoCost} {vetoCost === 1 ? 'ficha' : 'fichas'}
             y el tema no va a sonar.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setVetoDialogOpen(false)}>Nah</Button>
           <Button onClick={handleVeto} color="error" variant="contained" disabled={vetoMutation.isPending || !canVeto}>
-            {vetoMutation.isPending ? 'Salteando...' : 'Dale, saltear (2 Fichas)'}
+            {vetoMutation.isPending ? 'Salteando...' : `Dale, saltear (${vetoCost} ${vetoCost === 1 ? 'Ficha' : 'Fichas'})`}
           </Button>
         </DialogActions>
       </Dialog>

@@ -56,6 +56,7 @@ export interface AppConfig {
   token_refill_minutes: number;
   queue_cost: number;
   veto_cost: number;
+  max_songs_per_user_in_queue: number;
   updated_at: string;
 }
 

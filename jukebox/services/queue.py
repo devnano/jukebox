@@ -56,6 +56,16 @@ class QueueService:
         if not TokenService.can_afford(user, queue_cost):
             return False, f"Insufficient tokens. Need {queue_cost}, have {TokenService.get_balance(user)}", None
 
+        # Check if user has reached their queue limit
+        user_songs_in_queue = QueueItem.objects.filter(
+            user=user,
+            status__in=['queued', 'playing']
+        ).count()
+
+        max_songs_per_user = config.max_songs_per_user_in_queue
+        if user_songs_in_queue >= max_songs_per_user:
+            return False, f"You can only have {max_songs_per_user} song(s) in the queue at a time", None
+
         # Get or create song
         song, created = Song.objects.get_or_create(
             service=song_data['service'],

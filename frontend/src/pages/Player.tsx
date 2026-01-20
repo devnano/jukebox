@@ -14,15 +14,21 @@ import {
   Avatar,
   Chip,
   Stack,
+  IconButton,
+  Tooltip,
+  Fab,
 } from '@mui/material';
 import {
   MusicNote as MusicIcon,
   People as PeopleIcon,
   CheckCircle as PlayedIcon,
   SkipNext as SkippedIcon,
+  Fullscreen as FullscreenIcon,
+  FullscreenExit as FullscreenExitIcon,
 } from '@mui/icons-material';
 import { useCurrentSong, useQueue, useHistory } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
+import { useFullscreen } from '../hooks/useFullscreen';
 import JoinQRCode from '../components/JoinQRCode';
 import { playbackApi, queueApi } from '../api/jukeboxApi';
 import { useQueryClient } from '@tanstack/react-query';
@@ -41,6 +47,7 @@ const Player: React.FC = () => {
   const { data: queue } = useQueue();
   const { data: history } = useHistory();
   const { data: playbackState } = usePlaybackState();
+  const { isFullscreen, toggleFullscreen } = useFullscreen();
   const hasAttemptedStart = useRef(false);
   const youtubePlayerRef = useRef<any>(null);
   const [isYouTubeAPIReady, setIsYouTubeAPIReady] = useState(false);
@@ -144,6 +151,13 @@ const Player: React.FC = () => {
   // Auto-start playback if there are songs queued but nothing playing
   // Only attempt once to prevent restarting when loading from other devices
   useEffect(() => {
+    // Reset the flag when both currentSong is null and queue is empty
+    // This allows auto-start to work again when new songs are added
+    if (!currentSong && (!queue || queue.length === 0)) {
+      hasAttemptedStart.current = false;
+      return;
+    }
+
     // Skip if we've already attempted to start
     if (hasAttemptedStart.current) {
       return;
@@ -176,8 +190,29 @@ const Player: React.FC = () => {
         minHeight: '100vh',
         bgcolor: 'background.default',
         py: 4,
+        position: 'relative',
       }}
     >
+      {/* Fullscreen Toggle Button */}
+      <Tooltip
+        title={isFullscreen ? "Salir de pantalla completa (F11 o F)" : "Pantalla completa (F11 o F)"}
+        placement="left"
+      >
+        <Fab
+          color="primary"
+          aria-label="toggle fullscreen"
+          onClick={toggleFullscreen}
+          sx={{
+            position: 'fixed',
+            bottom: 24,
+            right: 24,
+            zIndex: 1000,
+          }}
+        >
+          {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+        </Fab>
+      </Tooltip>
+
       <Container maxWidth="xl">
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={3}>
           {/* Main Display - Left Side */}

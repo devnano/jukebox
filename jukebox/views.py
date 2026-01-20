@@ -326,10 +326,13 @@ class ConfigViewSet(viewsets.ViewSet):
 @permission_classes([AllowAny])
 def health_check(request):
     """Health check endpoint."""
+    youtube_service = get_youtube_service()
+    youtube_info = youtube_service.get_current_key_info()
     return Response({
         'status': 'healthy',
-        'spotify_available': get_spotify_service().is_available(),
-        'youtube_available': get_youtube_service().is_available(),
+        'youtube_available': youtube_info['available'],
+        'youtube_total_keys': youtube_info.get('total_keys', 0),
+        'youtube_current_key': youtube_info.get('current_key', None),
     })
 
 

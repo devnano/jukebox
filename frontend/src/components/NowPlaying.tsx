@@ -27,12 +27,14 @@ import { useCurrentSong } from '../hooks/useQueue';
 import { useVetoSong } from '../hooks/useQueue';
 import { usePlaybackState } from '../hooks/usePlayback';
 import { useTokenBalance } from '../hooks/useTokens';
+import { useAppConfig } from '../hooks/useConfig';
 import { formatDuration } from '../utils/formatTime';
 
 const NowPlaying: React.FC = () => {
   const { data: currentSong } = useCurrentSong();
   const { data: playbackState } = usePlaybackState();
   const { data: tokenBalance } = useTokenBalance();
+  const { data: appConfig } = useAppConfig();
   const vetoMutation = useVetoSong();
   const [vetoDialogOpen, setVetoDialogOpen] = useState(false);
 
@@ -79,7 +81,8 @@ const NowPlaying: React.FC = () => {
     ? (currentPositionMs / currentSong.song.duration_ms) * 100
     : 0;
 
-  const canVeto = tokenBalance && tokenBalance.current_tokens >= 2;
+  const vetoCost = appConfig?.veto_cost || 1;
+  const canVeto = tokenBalance && tokenBalance.current_tokens >= vetoCost;
 
   return (
     <>
@@ -133,7 +136,7 @@ const NowPlaying: React.FC = () => {
             disabled={!canVeto || vetoMutation.isPending}
             onClick={() => setVetoDialogOpen(true)}
           >
-            Saltear (2 Fichas)
+            Saltear ({vetoCost} {vetoCost === 1 ? 'Ficha' : 'Fichas'})
           </Button>
 
           {!canVeto && (
@@ -148,7 +151,7 @@ const NowPlaying: React.FC = () => {
         <DialogTitle>Saltear este tema?</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Seguro querés saltear "{currentSong.song.title}"? Te va a costar 2 fichas
+            Seguro querés saltear "{currentSong.song.title}"? Te va a costar {vetoCost} {vetoCost === 1 ? 'ficha' : 'fichas'}
             y pasa al siguiente tema al toque.
           </DialogContentText>
         </DialogContent>
